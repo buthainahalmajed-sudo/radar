@@ -38,6 +38,22 @@ def fetch(q):
     return items
 
 
+SAUDI = re.compile(r'السعود|تداول|نمو|الرياض|جدة|الدمام|مكة|المدينة|الخبر|المملكة|هيئة السوق المالية|البنك المركزي السعودي|ساما|الهيئة العامة للعقار|إنفاذ|وافي|(?<!\w)صح(?!\w)')
+BLOCK = re.compile(r'مصر|دبي|الإمارات|أبوظبي|الكويت|قطر|البحرين|عمان|الأردن|المغرب|الهند|اليابان|الأميركي|الأمريكي|بيتكوين|فوركس|زوج|البورصة|إندونيسيا|فيتنام')
+BLOCK_SRC = re.compile(r'VT Markets|FXStreet|Investing\.com|XS\.com|Exness|IG', re.I)
+CAT_KW = {
+    'اكتتابات': re.compile(r'اكتتاب|طرح|إدراج|نمو'),
+    'صناديق وصكوك': re.compile(r'صندوق|صناديق|صكوك|ريت|(?<!\w)صح(?!\w)'),
+    'عقار': re.compile(r'مزاد|أرض|أراض|مخطط|عقار|وحدات|مساهمة'),
+    'منصات استثمار': re.compile(r'منصة|منصات|تمويل جماعي|تقنية مالية|تصريح|ترخيص|ادخار'),
+}
+
+
+def relevant(x):
+    t = x['title']
+    return bool(SAUDI.search(t)) and not BLOCK.search(t) and not BLOCK_SRC.search(x.get('source', '')) and bool(CAT_KW[x['cat']].search(t))
+
+
 def norm(t):
     return re.sub(r'[^\w]+', '', t)[:60]
 
@@ -45,7 +61,7 @@ def norm(t):
 def main():
     old = json.loads(OUT.read_text()) if OUT.exists() else {'items': []}
     cutoff = (dt.date.today() - dt.timedelta(days=KEEP_DAYS)).isoformat()
-    items = [x for x in old.get('items', []) if x['date'] >= cutoff]
+    items = [x for x in old.get('items', []) if x['date'] >= cutoff and relevant(x)]
     seen = {norm(x['title']) for x in items}
     added = 0
     for cat, queries in CATEGORIES.items():
@@ -53,7 +69,7 @@ def main():
             try:
                 for x in fetch(q):
                     k = norm(x['title'])
-                    if k in seen or x['date'] < cutoff:
+                    if k in seen or x['date'] < cutoff or not relevant({**x, 'cat': cat}):
                         continue
                     seen.add(k); items.append({**x, 'cat': cat, 'added': dt.date.today().isoformat()}); added += 1
             except Exception as e:
