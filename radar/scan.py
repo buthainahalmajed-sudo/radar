@@ -99,9 +99,20 @@ def fetch(codes):
     out = {}
     for c, t in zip(codes, tick):
         try:
-            out[c] = raw[t] if isinstance(raw.columns, pd.MultiIndex) else raw
+            df = raw[t] if isinstance(raw.columns, pd.MultiIndex) else raw
+            if df['Close'].notna().sum():
+                out[c] = df
         except KeyError:
             pass
+    for c in [c for c in codes if c not in out]:  # إعادة محاولة للي فشل تحميله
+        try:
+            df = yf.download(f'{c}.SR', period='14mo', interval='1d', progress=False, auto_adjust=False)
+            if isinstance(df.columns, pd.MultiIndex):
+                df.columns = df.columns.get_level_values(0)
+            if len(df) and df['Close'].notna().sum():
+                out[c] = df
+        except Exception as e:
+            print('fail', c, e)
     return out
 
 
@@ -141,8 +152,10 @@ def main(mode):
     frac = session_fraction(t) if live else 1.0
 
     data = fetch(sorted(set(codes) | set(holdings)))
-    any_today = [df for df in data.values() if len(df.dropna(subset=['Close'])) and df.dropna(subset=['Close']).index[-1].date().isoformat() == today]
-    if not any_today:
+    last_dates = [df.dropna(subset=['Close']).index[-1].date().isoformat() for df in data.values() if len(df.dropna(subset=['Close']))]
+    if mode == 'test':  # تجربة: نحلل آخر جلسة ونرسل ملخص بدون ما نغيّر الصفحة
+        today = max(last_dates)
+    elif today not in last_dates:
         print('السوق مقفل اليوم أو ما فيه بيانات جديدة'); return
 
     signals, cands, prices = [], [], {}
@@ -155,6 +168,13 @@ def main(mode):
         if last is not None: prices[c] = last
         if sig: signals.append(sig)
         if cand: cands.append(cand)
+
+    if mode == 'test':
+        lines = [f"✅ الرادار شغال. حمّلت {len(data)} سهم.", f"آخر جلسة {today}: {len(signals)} إشارة، و{len(cands)} سهم قريب من فرصة."]
+        for s in signals[:5]:
+            lines.append(f"• {s['type']} {s['code']}: دخول {s['entry']} | وقف {s['stop']} | هدف {s['target']}")
+        lines.append('(رسالة تجربة. التشغيل الحقيقي يبدأ وقت التداول)')
+        telegram('\n'.join(lines)); print('\n'.join(lines)); return
 
     old = {(s['code'], s['date']): s for s in state['signals']}
     kept = [s for s in state['signals'] if s['date'] != today]  # إشارات الأيام السابقة

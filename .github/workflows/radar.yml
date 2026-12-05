@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'live أو close'
+        description: 'live أو close أو test'
         default: 'live'
 
 permissions:
