@@ -5,39 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>رادار الفرص</title>
 <style>
-  :root { --navy:#1F3864; --gold:#B8860B; --bg:#f6f7fb; --card:#fff; --muted:#6b7280; --green:#15803d; --red:#b91c1c; }
+  :root { --navy:#1F3864; --gold:#B8860B; --bg:#f4f5f9; --muted:#6b7280;
+    --go:#16a34a; --go-bg:#ecfdf3; --wait:#d97706; --wait-bg:#fffbeb; --watch:#2563eb; --watch-bg:#eff6ff; --stop:#dc2626; --stop-bg:#fef2f2; --done:#6b7280; --done-bg:#f3f4f6; }
   * { box-sizing:border-box; }
   body { margin:0; font-family: Dubai, "Segoe UI", Tahoma, -apple-system, sans-serif; background:var(--bg); color:#111; }
-  header { background:var(--navy); color:#fff; padding:18px 16px 14px; }
-  header h1 { margin:0; font-size:22px; }
-  header .sub { font-size:13px; opacity:.85; margin-top:4px; }
-  main { max-width:760px; margin:0 auto; padding:12px; }
-  h2 { font-size:17px; color:var(--navy); margin:22px 4px 8px; border-bottom:2px solid var(--gold); padding-bottom:4px; }
-  .card { background:var(--card); border-radius:12px; padding:12px 14px; margin:8px 0; box-shadow:0 1px 3px rgba(0,0,0,.07); }
-  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-  .code { font-size:19px; font-weight:700; }
-  .tag { font-size:12px; padding:2px 9px; border-radius:20px; background:#eef2ff; color:var(--navy); }
-  .st-مبدئي { background:#fef3c7; color:#92400e; } .st-مؤكد { background:#dcfce7; color:var(--green); }
-  .st-ملغاة, .st-ضرب { background:#fee2e2; color:var(--red); } .st-وصل { background:#dbeafe; color:#1d4ed8; }
-  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0 6px; text-align:center; }
-  .grid div { background:var(--bg); border-radius:8px; padding:6px 2px; }
-  .grid b { display:block; font-size:15px; } .grid span { font-size:11px; color:var(--muted); }
-  .why { font-size:13px; color:#374151; }
-  a.chart { font-size:13px; color:var(--navy); }
-  .empty { color:var(--muted); font-size:14px; padding:6px 4px; }
-  .note { font-size:12px; color:var(--muted); margin:24px 4px 40px; line-height:1.8; }
-  .small { font-size:12px; color:var(--muted); }
-  nav { display:flex; gap:6px; margin-top:12px; }
-  nav a { color:#fff; text-decoration:none; padding:6px 14px; border-radius:20px; background:rgba(255,255,255,.12); font-size:14px; }
-  nav a.on { background:#fff; color:var(--navy); font-weight:700; }
-  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
-  .chip { border:1px solid #d1d5db; background:#fff; border-radius:20px; padding:4px 12px; font-size:13px; cursor:pointer; font-family:inherit; }
-  .chip.on { background:var(--navy); color:#fff; border-color:var(--navy); }
-  .news a { color:#111; text-decoration:none; font-size:15px; line-height:1.6; }
-  .new { background:#fef3c7; color:#92400e; font-size:11px; padding:1px 7px; border-radius:10px; margin-inline-start:6px; }
-  .pick h3 { margin:0 0 6px; font-size:16px; color:var(--navy); }
-  .pick p { margin:4px 0; font-size:14px; line-height:1.7; }
-  .pick .lbl { color:var(--gold); font-weight:700; }
+  header { background:var(--navy); color:#fff; padding:16px 16px 0; position:sticky; top:0; z-index:5; }
+  header h1 { margin:0; font-size:20px; }
+  .sub { font-size:12px; opacity:.85; margin-top:2px; }
+  nav { display:flex; gap:4px; margin-top:12px; }
+  nav a { flex:1; text-align:center; color:#fff; text-decoration:none; padding:9px 0; font-size:14px; border-radius:10px 10px 0 0; opacity:.75; }
+  nav a.on { background:var(--bg); color:var(--navy); font-weight:700; opacity:1; }
+  main { max-width:760px; margin:0 auto; padding:10px 12px 40px; }
+  .summary { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:4px 0 10px; }
+  .sum { border-radius:12px; padding:8px 4px; text-align:center; cursor:pointer; border:2px solid transparent; }
+  .sum b { display:block; font-size:22px; } .sum span { font-size:11px; }
+  .sum.on { border-color:currentColor; }
+  .s-go { background:var(--go-bg); color:var(--go); } .s-wait { background:var(--wait-bg); color:var(--wait); }
+  .s-watch { background:var(--watch-bg); color:var(--watch); } .s-stop { background:var(--stop-bg); color:var(--stop); }
+  .s-done { background:var(--done-bg); color:var(--done); }
+  h2 { font-size:15px; color:var(--navy); margin:18px 2px 8px; display:flex; align-items:center; gap:6px; }
+  h2 .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .card { background:#fff; border-radius:14px; padding:12px 14px; margin:8px 0; box-shadow:0 1px 3px rgba(0,0,0,.06); border-inline-start:6px solid var(--done); }
+  .card.go { border-color:var(--go); } .card.wait { border-color:var(--wait); } .card.watch { border-color:var(--watch); } .card.stop { border-color:var(--stop); }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .code { font-size:19px; font-weight:700; } .code small { font-size:12px; color:var(--muted); font-weight:400; margin-inline-start:6px; }
+  .action { font-size:13px; font-weight:700; padding:4px 10px; border-radius:20px; white-space:nowrap; }
+  .price { font-size:13px; color:var(--muted); margin-top:2px; }
+  .bar { position:relative; height:30px; margin:14px 4px 6px; }
+  .bar .line { position:absolute; top:13px; left:0; right:0; height:4px; border-radius:2px; background:linear-gradient(to left, var(--go) 0%, #d1fae5 50%, #fee2e2 50%, var(--stop) 100%); }
+  .bar .pt { position:absolute; top:0; transform:translateX(50%); text-align:center; font-size:11px; color:var(--muted); width:60px; }
+  .bar .pt i { display:block; width:2px; height:12px; background:#9ca3af; margin:16px auto 0; }
+  .bar .now { position:absolute; top:7px; width:16px; height:16px; border-radius:50%; background:var(--navy); border:3px solid #fff; box-shadow:0 0 0 1px var(--navy); transform:translateX(50%); }
+  .levels { display:flex; justify-content:space-between; font-size:12px; margin-top:16px; }
+  .levels b { font-size:14px; display:block; }
+  .lv-stop b { color:var(--stop); } .lv-entry b { color:var(--navy); } .lv-target b { color:var(--go); }
+  .read { font-size:13px; background:#f9fafb; border-inline-start:3px solid; border-radius:8px; padding:7px 10px; margin-top:10px; line-height:1.6; }
+  details.help { background:#fff; border-radius:14px; padding:10px 14px; margin:6px 0 4px; box-shadow:0 1px 3px rgba(0,0,0,.06); font-size:13.5px; line-height:1.8; }
+  details.help summary { font-weight:700; color:var(--navy); cursor:pointer; }
+  details.help ul { padding-inline-start:18px; margin:6px 0; }
+  .why { font-size:13px; color:#374151; margin-top:8px; line-height:1.6; }
+  .meta { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:8px; }
+  .meta a { color:var(--navy); }
+  .empty { color:var(--muted); font-size:14px; padding:4px 2px; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px 14px; font-size:12px; color:var(--muted); margin:20px 2px 0; }
+  .legend span::before { content:''; display:inline-block; width:9px; height:9px; border-radius:50%; margin-inline-end:5px; background:var(--c); }
+  .note { font-size:12px; color:var(--muted); margin:14px 2px; line-height:1.8; }
+  .cats { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; }
+  .cat { border:none; border-radius:20px; padding:6px 12px; font-size:13px; font-family:inherit; white-space:nowrap; cursor:pointer; background:#fff; color:#374151; }
+  .cat.on { color:#fff; }
+  .c-ipo { --cc:#7c3aed; } .c-fund { --cc:#059669; } .c-re { --cc:#ea580c; } .c-plat { --cc:#0284c7; } .c-all { --cc:var(--navy); }
+  .cat.on { background:var(--cc); }
+  .pill { font-size:11px; padding:2px 9px; border-radius:20px; color:#fff; background:var(--cc); white-space:nowrap; }
+  .pick { border-inline-start-color:var(--cc); }
+  .pick h3 { margin:0; font-size:16px; }
+  .when { font-size:12px; font-weight:700; padding:3px 9px; border-radius:20px; }
+  .w-now { background:var(--go-bg); color:var(--go); } .w-soon { background:var(--wait-bg); color:var(--wait); } .w-past { background:var(--done-bg); color:var(--done); }
+  .rows p { margin:6px 0; font-size:13.5px; line-height:1.7; } .rows b { color:var(--navy); }
+  .news { border-inline-start-color:var(--cc); padding:10px 12px; }
+  .news a { color:#111; text-decoration:none; font-size:14.5px; line-height:1.6; }
+  .newtag { background:var(--wait-bg); color:var(--wait); font-size:11px; padding:1px 7px; border-radius:10px; margin-inline-start:6px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -47,97 +73,158 @@
   <div class="sub" id="updated">جاري التحميل…</div>
   <nav><a href="#stocks" id="t-stocks" class="on">📈 الأسهم</a><a href="#out" id="t-out">🧭 فرص خارج السوق</a></nav>
 </header>
-<main id="p-out" hidden>
-  <h2>أفضل فرص الأسبوع</h2>
-  <div class="small" id="week"></div>
-  <div id="picks"></div>
-  <h2>آخر الأخبار</h2>
-  <div class="chips" id="chips"></div>
-  <div id="news"></div>
-  <p class="note">المصادر: أرقام، صحيفة مال، الاقتصادية، واس، تداول السعودية، هيئة السوق المالية، البنك المركزي، الهيئة العامة للعقار، الشرق بلومبرغ، CNBC عربية، العربية، عكاظ، الرياض، سبق. أي مصدر غيرها ما يدخل.<br>الأخبار تتجمع آليًا كل يوم ٦ الصبح، و«أفضل فرص الأسبوع» يراجعها كلود كل أحد ويتأكد من ترخيص الجهة.<br>
-  قبل أي استثمار تأكدي من الترخيص: هيئة السوق المالية (الاكتتابات والصناديق والتمويل الجماعي)، البنك المركزي (التقنية المالية)، الهيئة العامة للعقار (المزادات والمساهمات).<br>
-  هذا للمتابعة والتعلّم، وما هو توصية ملزمة.</p>
-</main>
+
 <main id="p-stocks">
-  <h2>إشارات اليوم</h2>
-  <div id="today"></div>
-  <h2>قريبة من فرصة</h2>
-  <div id="near"></div>
-  <h2>سجل الإشارات</h2>
-  <div id="history"></div>
-  <p class="note">
-    «مبدئي» = طلعت خلال التداول وتنتظر تأكيد الإغلاق. «مؤكد» = ثبتت بالإغلاق. «ملغاة» = ما ثبتت.<br>
-    القواعد الحالية مبدئية، وتتحدّث بقواعد منهجك بعد الدرس ١٠ و٢٤. الأسعار متأخرة تقريبًا ١٥ دقيقة.<br>
-    هذا تحليل فني آلي للتعلّم والمتابعة، وما هو ضمان ولا توصية ملزمة. القرار والتنفيذ عليك.
-  </p>
+  <details class="help"><summary>📖 كيف أقرأ الصفحة؟</summary>
+    <ul>
+      <li><b style="color:var(--go)">أخضر «جاهزة للدخول»</b>: الفرصة ثبتت بإغلاق السوق، والخطة (دخول/وقف/هدف) جاهزة.</li>
+      <li><b style="color:var(--wait)">برتقالي «انتظري الإغلاق»</b>: طلعت خلال اليوم. ممكن تثبت أو تنلغي الساعة ٣:٢٥.</li>
+      <li><b style="color:var(--watch)">أزرق «راقبي»</b>: السهم قريب من المقاومة. لا تدخلين لين يخترقها.</li>
+      <li><b style="color:var(--stop)">أحمر</b>: ضرب الوقف أو انلغى. اطلعي إذا كنتِ داخلة، أو تجاهليه.</li>
+      <li><b style="color:var(--done)">رمادي</b>: وصل الهدف أو انتهت مدته.</li>
+    </ul>
+    <b>شريط السعر:</b> خط من الوقف لين الهدف.
+    <ul>
+      <li>يمين الشريط (أحمر) = <b>الوقف</b>: السعر اللي نطلع عنده عشان الخسارة تبقى صغيرة.</li>
+      <li>الفاصل بين الأحمر والأخضر = <b>سعر الدخول</b>.</li>
+      <li>يسار الشريط (أخضر) = <b>الهدف</b>: السعر اللي نبيع عنده بربح.</li>
+      <li>النقطة الكحلية = <b>السعر الحين</b>. كل ما راحت يسار في الأخضر = رابحة، وكل ما راحت يمين في الأحمر = قربت من الوقف.</li>
+    </ul>
+    وتحت كل شريط جملة تشرح وضع السهم بالأرقام.
+  </details>
+  <div class="summary" id="summary"></div>
+  <div id="groups"></div>
+  <div class="legend">
+    <span style="--c:var(--go)">أخضر: فرصة مؤكدة بالإغلاق</span>
+    <span style="--c:var(--wait)">برتقالي: مبدئية، تنتظر الإغلاق</span>
+    <span style="--c:var(--watch)">أزرق: قريبة من فرصة، راقبيها</span>
+    <span style="--c:var(--stop)">أحمر: ضربت الوقف أو انلغت</span>
+    <span style="--c:var(--done)">رمادي: وصلت الهدف أو انتهت</span>
+  </div>
+  <p class="note">القواعد مبدئية وتتحدّث بقواعد منهجك. الأسعار متأخرة تقريبًا ١٥ دقيقة. تحليل آلي للتعلّم، مو ضمان ولا توصية ملزمة.</p>
 </main>
+
+<main id="p-out" hidden>
+  <h2>⭐ أفضل فرص الأسبوع <span class="sub" id="week" style="color:var(--muted);font-weight:400"></span></h2>
+  <div id="picks"></div>
+  <h2>📰 آخر الأخبار</h2>
+  <div class="cats" id="cats"></div>
+  <div id="news"></div>
+  <p class="note">المصادر: تداول السعودية، هيئة السوق المالية، البنك المركزي، الهيئة العامة للعقار، واس، أرقام، مال، الاقتصادية، الشرق بلومبرغ، CNBC عربية، العربية، عكاظ، الرياض، سبق.<br>
+  الأخبار تتحدث كل يوم ٦ الصبح، و«أفضل فرص الأسبوع» كل أحد بعد التأكد من الترخيص. للمتابعة والتعلّم، مو توصية ملزمة.</p>
+</main>
+
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const stCls = s => 'st-' + String(s||'').split(' ')[0];
-function sigCard(s, showDate) {
-  return `<div class="card">
-    <div class="row"><span class="code">${esc(s.code)} <span class="tag">${esc(s.type)}</span></span>
-      <span class="tag ${stCls(s.status)}">${esc(s.status)}</span></div>
-    <div class="grid">
-      <div><b>${esc(s.entry)}</b><span>الدخول</span></div>
-      <div><b>${esc(s.stop)}</b><span>الوقف</span></div>
-      <div><b>${esc(s.target)}</b><span>الهدف</span></div>
-      <div><b>${esc(s.vol_ratio)}×</b><span>الحجم</span></div>
-    </div>
-    <div class="why">${esc(s.why)}</div>
-    <div class="row small" style="margin-top:6px"><span>${showDate ? esc(s.date) + ' · ' : ''}الساعة ${esc(s.time || '')} · RSI ${esc(s.rsi)}</span>
-      <a class="chart" href="${esc(s.chart)}" target="_blank" rel="noopener">الشارت ↗</a></div>
-  </div>`;
+const todayStr = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+
+// ===== الأسهم =====
+const KIND = {
+  go:    { title:'فرص مؤكدة',             act:'جاهزة للدخول',  cls:'s-go',    dot:'var(--go)' },
+  wait:  { title:'مبدئية، تنتظر الإغلاق',  act:'انتظري الإغلاق', cls:'s-wait',  dot:'var(--wait)' },
+  watch: { title:'قريبة من فرصة',          act:'راقبي',         cls:'s-watch', dot:'var(--watch)' },
+  stop:  { title:'ضربت الوقف أو انلغت',    act:'اطلعي / تجاهلي', cls:'s-stop',  dot:'var(--stop)' },
+  done:  { title:'وصلت الهدف أو انتهت',    act:'انتهت',         cls:'s-done',  dot:'var(--done)' },
+};
+function kindOf(s) {
+  if (s.status === 'مؤكد') return 'go';
+  if (s.status === 'مبدئي') return 'wait';
+  if (s.status === 'ضرب الوقف' || s.status === 'ملغاة') return 'stop';
+  return 'done';
+}
+function bar(stop, entry, target, now) {
+  const lo = Math.min(stop, now) , hi = Math.max(target, now), span = (hi - lo) || 1;
+  const p = v => ((v - lo) / span * 100).toFixed(1);  // من اليمين: الوقف ← الدخول ← الهدف
+  const e = p(entry);
+  return `<div class="bar"><div class="line" style="background:linear-gradient(to left, var(--stop) 0%, #fecaca ${e}%, #bbf7d0 ${e}%, var(--go) 100%)"></div>
+    <div class="now" style="right:calc(${p(now)}% - 8px)"></div></div>
+    <div class="levels"><div class="lv-stop"><b>${esc(stop)}</b>الوقف</div><div class="lv-entry"><b>${esc(entry)}</b>الدخول</div><div class="lv-target"><b>${esc(target)}</b>الهدف</div></div>`;
+}
+function readBar(stop, entry, target, now) {
+  const pct = (a, b) => Math.abs((a - b) / b * 100).toFixed(1);
+  if (now >= target) return { t: '🎯 وصل الهدف. الصفقة حققت المطلوب.', c: 'var(--go)' };
+  if (now <= stop) return { t: '🛑 نزل للوقف. حسب الخطة نطلع ونقبل الخسارة الصغيرة.', c: 'var(--stop)' };
+  if (now >= entry) {
+    const near = (now - entry) / (target - entry) > 0.7;
+    return { t: `📈 رابحة الحين +${pct(now, entry)}٪ من سعر الدخول، وباقي ${pct(target, now)}٪ للهدف.${near ? ' قربت من الهدف.' : ''}`, c: 'var(--go)' };
+  }
+  const near = (entry - now) / (entry - stop) > 0.6;
+  return { t: `${near ? '⚠️' : '📉'} تحت سعر الدخول بـ${pct(entry, now)}٪، وباقي ${pct(now, stop)}٪ على الوقف.${near ? ' قريبة من الوقف، انتبهي.' : ''}`, c: near ? 'var(--stop)' : 'var(--wait)' };
+}
+function sigCard(s, k) {
+  const now = s.now ?? s.price;
+  const rb = readBar(s.stop, s.entry, s.target, now);
+  return `<div class="card ${k}">
+    <div class="top"><div><span class="code">${esc(s.code)}<small>${esc(s.type)}</small></span>
+      <div class="price">السعر ${esc(now)} ﷼ · ${s.date === todayStr() ? 'اليوم' : esc(s.date)} ${esc(s.time || '')}</div></div>
+      <span class="action ${KIND[k].cls}">${KIND[k].act}</span></div>
+    ${bar(s.stop, s.entry, s.target, now)}
+    <div class="read" style="border-color:${rb.c}">${rb.t}</div>
+    <div class="why"><b>ليش طلعت:</b> ${esc(s.why)}</div>
+    <div class="meta"><span>الحجم ${esc(s.vol_ratio)}× · RSI ${esc(s.rsi)}</span><a href="${esc(s.chart)}" target="_blank" rel="noopener">الشارت ↗</a></div></div>`;
+}
+function candCard(c) {
+  return `<div class="card watch">
+    <div class="top"><div><span class="code">${esc(c.code)}</span><div class="price">السعر ${esc(c.price)} ﷼ · المقاومة ${esc(c.level)}</div></div>
+      <span class="action s-watch">باقي ${esc(c.gap_pct)}٪</span></div>
+    <div class="read" style="border-color:var(--watch)">👀 السهم تحت المقاومة بـ${esc(c.gap_pct)}٪. إذا اخترقها بحجم عالي، تتحول لفرصة ويجيك تنبيه.</div>
+    <div class="meta"><span>الحجم ${esc(c.vol_ratio)}× · RSI ${esc(c.rsi)}</span><a href="${esc(c.chart)}" target="_blank" rel="noopener">الشارت ↗</a></div></div>`;
+}
+let FILTER = null, D = null;
+function renderStocks() {
+  const g = { go:[], wait:[], watch:[], stop:[], done:[] };
+  D.signals.forEach(s => g[kindOf(s)].push(s));
+  g.watch = D.candidates;
+  // الأحمر والرمادي: آخر ٧ أيام بس
+  const wk = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  g.stop = g.stop.filter(s => s.date >= wk); g.done = g.done.filter(s => s.date >= wk);
+  $('summary').innerHTML = ['go','wait','watch','stop'].map(k =>
+    `<div class="sum ${KIND[k].cls} ${FILTER === k ? 'on' : ''}" data-k="${k}"><b>${g[k].length}</b><span>${KIND[k].title.split('،')[0]}</span></div>`).join('');
+  $('summary').querySelectorAll('.sum').forEach(el => el.onclick = () => { FILTER = FILTER === el.dataset.k ? null : el.dataset.k; renderStocks(); });
+  $('groups').innerHTML = ['go','wait','watch','stop','done'].filter(k => !FILTER || FILTER === k).map(k => {
+    const items = g[k]; if (!items.length && k !== 'go') return '';
+    const body = items.length ? items.map(x => k === 'watch' ? candCard(x) : sigCard(x, k)).join('') : '<div class="empty">ما فيه فرص مؤكدة لين الحين.</div>';
+    return `<h2><span class="dot" style="background:${KIND[k].dot}"></span>${KIND[k].title} (${items.length})</h2>${body}`;
+  }).join('');
 }
 fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
-  $('updated').textContent = 'آخر تحديث: ' + (d.updated || '—') + ' (بتوقيت الرياض)';
-  const latest = d.signals.length ? d.signals[0].date : null;
-  const today = d.signals.filter(s => s.date === latest && latest === (d.updated || '').slice(0, 10));
-  $('today').innerHTML = today.length ? today.map(s => sigCard(s, false)).join('') : '<div class="empty">ما فيه إشارات اليوم لين الحين.</div>';
-  $('near').innerHTML = d.candidates.length ? d.candidates.map(c => `<div class="card">
-      <div class="row"><span class="code">${esc(c.code)}</span><span class="tag">باقي ${esc(c.gap_pct)}٪ للمقاومة</span></div>
-      <div class="why" style="margin-top:6px">السعر ${esc(c.price)} ﷼ · المقاومة ${esc(c.level)} · ${esc(c.why)}</div>
-      <div class="row small" style="margin-top:6px"><span>RSI ${esc(c.rsi)} · الحجم ${esc(c.vol_ratio)}×</span>
-      <a class="chart" href="${esc(c.chart)}" target="_blank" rel="noopener">الشارت ↗</a></div></div>`).join('')
-    : '<div class="empty">ما فيه أسهم قريبة من فرصة الحين.</div>';
-  const hist = d.signals.filter(s => !today.includes(s));
-  $('history').innerHTML = hist.length ? hist.map(s => sigCard(s, true)).join('') : '<div class="empty">السجل يبدأ مع أول إشارة.</div>';
-}).catch(() => { $('updated').textContent = 'ما فيه بيانات لين الحين — أول تشغيل يكون وقت التداول.'; });
+  D = d; $('updated').textContent = 'آخر تحديث: ' + (d.updated || '—') + ' بتوقيت الرياض'; renderStocks();
+}).catch(() => { $('updated').textContent = 'ما فيه بيانات لين الحين'; });
+
+// ===== خارج السوق =====
+const CATS = { 'الكل':'c-all', 'اكتتابات':'c-ipo', 'صناديق وصكوك':'c-fund', 'عقار':'c-re', 'منصات استثمار':'c-plat' };
+const whenCls = { 'متاحة الحين':'w-now', 'قريبًا':'w-soon', 'انتهت':'w-past' };
+fetch('picks.json?t=' + Date.now()).then(r => r.json()).then(p => {
+  $('week').textContent = p.week || '';
+  $('picks').innerHTML = (p.picks || []).length ? p.picks.map(x => `<div class="card pick ${CATS[x.cat] || 'c-all'}">
+    <div class="top"><h3>${esc(x.title)}</h3><span class="pill">${esc(x.cat)}</span></div>
+    ${x.when ? `<div style="margin-top:6px"><span class="when ${whenCls[x.when] || 'w-soon'}">${esc(x.when)}</span> <span class="price">${esc(x.dates || '')}</span></div>` : ''}
+    <div class="rows"><p>${esc(x.summary)}</p>
+      ${x.suits ? `<p><b>تناسب:</b> ${esc(x.suits)}</p>` : ''}${x.risks ? `<p><b>المخاطر:</b> ${esc(x.risks)}</p>` : ''}
+      <p><b>الترخيص:</b> ${esc(x.license || '—')}</p></div>
+    ${x.link ? `<div class="meta"><span></span><a href="${esc(x.link)}" target="_blank" rel="noopener">المصدر ↗</a></div>` : ''}</div>`).join('')
+    : '<div class="empty">أول مراجعة تنزل يوم الأحد.</div>';
+}).catch(() => { $('picks').innerHTML = '<div class="empty">أول مراجعة تنزل يوم الأحد.</div>'; });
+
+let NEWS = [], CAT = 'الكل';
+function renderNews() {
+  $('cats').innerHTML = Object.keys(CATS).map(c => `<button class="cat ${CATS[c]} ${c === CAT ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  $('cats').querySelectorAll('.cat').forEach(b => b.onclick = () => { CAT = b.dataset.c; renderNews(); });
+  const list = NEWS.filter(x => CAT === 'الكل' || x.cat === CAT).slice(0, 60);
+  $('news').innerHTML = list.length ? list.map(x => `<div class="card news ${CATS[x.cat] || 'c-all'}">
+    <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>${x.added === todayStr() ? '<span class="newtag">جديد</span>' : ''}
+    <div class="meta"><span>${esc(x.source)} · ${esc(x.date)}</span><span class="pill">${esc(x.cat)}</span></div></div>`).join('')
+    : '<div class="empty">ما فيه أخبار في هالتصنيف.</div>';
+}
+fetch('news.json?t=' + Date.now()).then(r => r.json()).then(n => { NEWS = n.items || []; renderNews(); }).catch(renderNews);
 
 function showTab() {
   const out = location.hash === '#out';
   $('p-out').hidden = !out; $('p-stocks').hidden = out;
   $('t-out').classList.toggle('on', out); $('t-stocks').classList.toggle('on', !out);
 }
-window.addEventListener('hashchange', showTab); showTab();
-
-fetch('picks.json?t=' + Date.now()).then(r => r.json()).then(p => {
-  $('week').textContent = p.week ? 'الأسبوع: ' + p.week : '';
-  $('picks').innerHTML = (p.picks || []).length ? p.picks.map(x => `<div class="card pick">
-    <h3>${esc(x.title)} <span class="tag">${esc(x.cat)}</span></h3>
-    <p>${esc(x.summary)}</p>
-    ${x.suits ? `<p><span class="lbl">تناسب: </span>${esc(x.suits)}</p>` : ''}
-    ${x.risks ? `<p><span class="lbl">المخاطر: </span>${esc(x.risks)}</p>` : ''}
-    <p><span class="lbl">الترخيص: </span>${esc(x.license || '—')}</p>
-    ${x.link ? `<a class="chart" href="${esc(x.link)}" target="_blank" rel="noopener">المصدر ↗</a>` : ''}</div>`).join('')
-    : '<div class="empty">أول مراجعة تنزل يوم الأحد.</div>';
-}).catch(() => { $('picks').innerHTML = '<div class="empty">أول مراجعة تنزل يوم الأحد.</div>'; });
-
-let NEWS = [], CAT = 'الكل';
-function renderNews() {
-  const cats = ['الكل', ...new Set(NEWS.map(x => x.cat))];
-  $('chips').innerHTML = cats.map(c => `<button class="chip ${c === CAT ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
-  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { CAT = b.dataset.c; renderNews(); });
-  const list = NEWS.filter(x => CAT === 'الكل' || x.cat === CAT).slice(0, 60);
-  const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-  $('news').innerHTML = list.length ? list.map(x => `<div class="card news">
-    <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>${x.added === today ? '<span class="new">جديد</span>' : ''}
-    <div class="small" style="margin-top:4px">${esc(x.source)} · ${esc(x.date)} · ${esc(x.cat)}</div></div>`).join('')
-    : '<div class="empty">الأخبار تبدأ تتجمع من بكرة ٦ الصبح.</div>';
-}
-fetch('news.json?t=' + Date.now()).then(r => r.json()).then(n => { NEWS = n.items || []; renderNews(); })
-  .catch(() => renderNews());
+addEventListener('hashchange', showTab); showTab();
 </script>
 </body>
 </html>

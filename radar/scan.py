@@ -202,6 +202,7 @@ def main(mode):
     for s in kept:
         p = prices.get(s['code'])
         if p is None or s.get('status') not in ('مؤكد', 'مبدئي'): continue
+        s['now'] = round(p, 2)  # السعر الحين لشريط السعر في الصفحة
         if p >= s['target']:
             s['status'] = 'وصل الهدف'; telegram(f"🎯 وصل الهدف: {s['code']} عند {p:.2f} ﷼")
         elif p <= s['stop']:
