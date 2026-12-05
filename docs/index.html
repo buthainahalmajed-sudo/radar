@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رادار الفرص</title>
+<style>
+  :root { --navy:#1F3864; --gold:#B8860B; --bg:#f6f7fb; --card:#fff; --muted:#6b7280; --green:#15803d; --red:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Dubai, "Segoe UI", Tahoma, -apple-system, sans-serif; background:var(--bg); color:#111; }
+  header { background:var(--navy); color:#fff; padding:18px 16px 14px; }
+  header h1 { margin:0; font-size:22px; }
+  header .sub { font-size:13px; opacity:.85; margin-top:4px; }
+  main { max-width:760px; margin:0 auto; padding:12px; }
+  h2 { font-size:17px; color:var(--navy); margin:22px 4px 8px; border-bottom:2px solid var(--gold); padding-bottom:4px; }
+  .card { background:var(--card); border-radius:12px; padding:12px 14px; margin:8px 0; box-shadow:0 1px 3px rgba(0,0,0,.07); }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .code { font-size:19px; font-weight:700; }
+  .tag { font-size:12px; padding:2px 9px; border-radius:20px; background:#eef2ff; color:var(--navy); }
+  .st-مبدئي { background:#fef3c7; color:#92400e; } .st-مؤكد { background:#dcfce7; color:var(--green); }
+  .st-ملغاة, .st-ضرب { background:#fee2e2; color:var(--red); } .st-وصل { background:#dbeafe; color:#1d4ed8; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0 6px; text-align:center; }
+  .grid div { background:var(--bg); border-radius:8px; padding:6px 2px; }
+  .grid b { display:block; font-size:15px; } .grid span { font-size:11px; color:var(--muted); }
+  .why { font-size:13px; color:#374151; }
+  a.chart { font-size:13px; color:var(--navy); }
+  .empty { color:var(--muted); font-size:14px; padding:6px 4px; }
+  .note { font-size:12px; color:var(--muted); margin:24px 4px 40px; line-height:1.8; }
+  .small { font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>📡 رادار الفرص</h1>
+  <div class="sub" id="updated">جاري التحميل…</div>
+</header>
+<main>
+  <h2>إشارات اليوم</h2>
+  <div id="today"></div>
+  <h2>قريبة من فرصة</h2>
+  <div id="near"></div>
+  <h2>سجل الإشارات</h2>
+  <div id="history"></div>
+  <p class="note">
+    «مبدئي» = طلعت خلال التداول وتنتظر تأكيد الإغلاق. «مؤكد» = ثبتت بالإغلاق. «ملغاة» = ما ثبتت.<br>
+    القواعد الحالية مبدئية، وتتحدّث بقواعد منهجك بعد الدرس ١٠ و٢٤. الأسعار متأخرة تقريبًا ١٥ دقيقة.<br>
+    هذا تحليل فني آلي للتعلّم والمتابعة، وما هو ضمان ولا توصية ملزمة. القرار والتنفيذ عليك.
+  </p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stCls = s => 'st-' + String(s||'').split(' ')[0];
+function sigCard(s, showDate) {
+  return `<div class="card">
+    <div class="row"><span class="code">${esc(s.code)} <span class="tag">${esc(s.type)}</span></span>
+      <span class="tag ${stCls(s.status)}">${esc(s.status)}</span></div>
+    <div class="grid">
+      <div><b>${esc(s.entry)}</b><span>الدخول</span></div>
+      <div><b>${esc(s.stop)}</b><span>الوقف</span></div>
+      <div><b>${esc(s.target)}</b><span>الهدف</span></div>
+      <div><b>${esc(s.vol_ratio)}×</b><span>الحجم</span></div>
+    </div>
+    <div class="why">${esc(s.why)}</div>
+    <div class="row small" style="margin-top:6px"><span>${showDate ? esc(s.date) + ' · ' : ''}الساعة ${esc(s.time || '')} · RSI ${esc(s.rsi)}</span>
+      <a class="chart" href="${esc(s.chart)}" target="_blank" rel="noopener">الشارت ↗</a></div>
+  </div>`;
+}
+fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
+  $('updated').textContent = 'آخر تحديث: ' + (d.updated || '—') + ' (بتوقيت الرياض)';
+  const latest = d.signals.length ? d.signals[0].date : null;
+  const today = d.signals.filter(s => s.date === latest && latest === (d.updated || '').slice(0, 10));
+  $('today').innerHTML = today.length ? today.map(s => sigCard(s, false)).join('') : '<div class="empty">ما فيه إشارات اليوم لين الحين.</div>';
+  $('near').innerHTML = d.candidates.length ? d.candidates.map(c => `<div class="card">
+      <div class="row"><span class="code">${esc(c.code)}</span><span class="tag">باقي ${esc(c.gap_pct)}٪ للمقاومة</span></div>
+      <div class="why" style="margin-top:6px">السعر ${esc(c.price)} ﷼ · المقاومة ${esc(c.level)} · ${esc(c.why)}</div>
+      <div class="row small" style="margin-top:6px"><span>RSI ${esc(c.rsi)} · الحجم ${esc(c.vol_ratio)}×</span>
+      <a class="chart" href="${esc(c.chart)}" target="_blank" rel="noopener">الشارت ↗</a></div></div>`).join('')
+    : '<div class="empty">ما فيه أسهم قريبة من فرصة الحين.</div>';
+  const hist = d.signals.filter(s => !today.includes(s));
+  $('history').innerHTML = hist.length ? hist.map(s => sigCard(s, true)).join('') : '<div class="empty">السجل يبدأ مع أول إشارة.</div>';
+}).catch(() => { $('updated').textContent = 'ما فيه بيانات لين الحين — أول تشغيل يكون وقت التداول.'; });
+</script>
+</body>
+</html>
