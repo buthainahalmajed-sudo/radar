@@ -27,14 +27,38 @@
   .empty { color:var(--muted); font-size:14px; padding:6px 4px; }
   .note { font-size:12px; color:var(--muted); margin:24px 4px 40px; line-height:1.8; }
   .small { font-size:12px; color:var(--muted); }
+  nav { display:flex; gap:6px; margin-top:12px; }
+  nav a { color:#fff; text-decoration:none; padding:6px 14px; border-radius:20px; background:rgba(255,255,255,.12); font-size:14px; }
+  nav a.on { background:#fff; color:var(--navy); font-weight:700; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+  .chip { border:1px solid #d1d5db; background:#fff; border-radius:20px; padding:4px 12px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .chip.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .news a { color:#111; text-decoration:none; font-size:15px; line-height:1.6; }
+  .new { background:#fef3c7; color:#92400e; font-size:11px; padding:1px 7px; border-radius:10px; margin-inline-start:6px; }
+  .pick h3 { margin:0 0 6px; font-size:16px; color:var(--navy); }
+  .pick p { margin:4px 0; font-size:14px; line-height:1.7; }
+  .pick .lbl { color:var(--gold); font-weight:700; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <header>
   <h1>📡 رادار الفرص</h1>
   <div class="sub" id="updated">جاري التحميل…</div>
+  <nav><a href="#stocks" id="t-stocks" class="on">📈 الأسهم</a><a href="#out" id="t-out">🧭 فرص خارج السوق</a></nav>
 </header>
-<main>
+<main id="p-out" hidden>
+  <h2>أفضل فرص الأسبوع</h2>
+  <div class="small" id="week"></div>
+  <div id="picks"></div>
+  <h2>آخر الأخبار</h2>
+  <div class="chips" id="chips"></div>
+  <div id="news"></div>
+  <p class="note">الأخبار تتجمع آليًا كل يوم ٦ الصبح، و«أفضل فرص الأسبوع» يراجعها كلود كل أحد ويتأكد من ترخيص الجهة.<br>
+  قبل أي استثمار تأكدي من الترخيص: هيئة السوق المالية (الاكتتابات والصناديق والتمويل الجماعي)، البنك المركزي (التقنية المالية)، الهيئة العامة للعقار (المزادات والمساهمات).<br>
+  هذا للمتابعة والتعلّم، وما هو توصية ملزمة.</p>
+</main>
+<main id="p-stocks">
   <h2>إشارات اليوم</h2>
   <div id="today"></div>
   <h2>قريبة من فرصة</h2>
@@ -80,6 +104,40 @@ fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
   const hist = d.signals.filter(s => !today.includes(s));
   $('history').innerHTML = hist.length ? hist.map(s => sigCard(s, true)).join('') : '<div class="empty">السجل يبدأ مع أول إشارة.</div>';
 }).catch(() => { $('updated').textContent = 'ما فيه بيانات لين الحين — أول تشغيل يكون وقت التداول.'; });
+
+function showTab() {
+  const out = location.hash === '#out';
+  $('p-out').hidden = !out; $('p-stocks').hidden = out;
+  $('t-out').classList.toggle('on', out); $('t-stocks').classList.toggle('on', !out);
+}
+window.addEventListener('hashchange', showTab); showTab();
+
+fetch('picks.json?t=' + Date.now()).then(r => r.json()).then(p => {
+  $('week').textContent = p.week ? 'الأسبوع: ' + p.week : '';
+  $('picks').innerHTML = (p.picks || []).length ? p.picks.map(x => `<div class="card pick">
+    <h3>${esc(x.title)} <span class="tag">${esc(x.cat)}</span></h3>
+    <p>${esc(x.summary)}</p>
+    ${x.suits ? `<p><span class="lbl">تناسب: </span>${esc(x.suits)}</p>` : ''}
+    ${x.risks ? `<p><span class="lbl">المخاطر: </span>${esc(x.risks)}</p>` : ''}
+    <p><span class="lbl">الترخيص: </span>${esc(x.license || '—')}</p>
+    ${x.link ? `<a class="chart" href="${esc(x.link)}" target="_blank" rel="noopener">المصدر ↗</a>` : ''}</div>`).join('')
+    : '<div class="empty">أول مراجعة تنزل يوم الأحد.</div>';
+}).catch(() => { $('picks').innerHTML = '<div class="empty">أول مراجعة تنزل يوم الأحد.</div>'; });
+
+let NEWS = [], CAT = 'الكل';
+function renderNews() {
+  const cats = ['الكل', ...new Set(NEWS.map(x => x.cat))];
+  $('chips').innerHTML = cats.map(c => `<button class="chip ${c === CAT ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { CAT = b.dataset.c; renderNews(); });
+  const list = NEWS.filter(x => CAT === 'الكل' || x.cat === CAT).slice(0, 60);
+  const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  $('news').innerHTML = list.length ? list.map(x => `<div class="card news">
+    <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>${x.added === today ? '<span class="new">جديد</span>' : ''}
+    <div class="small" style="margin-top:4px">${esc(x.source)} · ${esc(x.date)} · ${esc(x.cat)}</div></div>`).join('')
+    : '<div class="empty">الأخبار تبدأ تتجمع من بكرة ٦ الصبح.</div>';
+}
+fetch('news.json?t=' + Date.now()).then(r => r.json()).then(n => { NEWS = n.items || []; renderNews(); })
+  .catch(() => renderNews());
 </script>
 </body>
 </html>

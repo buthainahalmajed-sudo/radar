@@ -1,0 +1,41 @@
+name: فرص خارج السوق
+
+on:
+  schedule:
+    - cron: '0 3 * * *'   # كل يوم ٦ الصبح بتوقيت الرياض
+  push:
+    paths: ['docs/picks.json']   # لما تنزل مراجعة الأسبوع، يرسل ملخصها لتيليجرام
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Collect news
+        if: github.event_name != 'push'
+        run: python radar/news.py
+      - name: Send weekly picks
+        if: github.event_name == 'push'
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+        run: python radar/picks_notify.py
+      - name: Save
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add docs/news.json
+          git diff --cached --quiet || (git commit -m "أخبار الفرص $(TZ=Asia/Riyadh date '+%Y-%m-%d')" && git pull --rebase -q && git push)
