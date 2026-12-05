@@ -12,15 +12,25 @@ OUT = ROOT / 'docs' / 'news.json'
 KEEP_DAYS = 30
 
 CATEGORIES = {
-    'اكتتابات': ['اكتتاب جديد السوق السعودية', 'طرح عام أولي تداول', 'اكتتاب نمو السوق الموازية', 'موافقة هيئة السوق المالية طرح'],
-    'صناديق وصكوك': ['صندوق ريت جديد طرح', 'طرح صندوق استثمار عقاري', 'صكوك صح ادخار', 'طرح صكوك للأفراد السعودية'],
-    'عقار': ['مزاد أراضي الرياض', 'مزاد عقاري إلكتروني', 'مخطط سكني جديد طرح', 'الهيئة العامة للعقار مساهمة عقارية'],
-    'منصات استثمار': ['منصة تمويل جماعي عقاري مرخصة', 'منصة استثمار جديدة هيئة السوق المالية تصريح', 'تقنية مالية تصريح البنك المركزي السعودي', 'منصة ادخار واستثمار جديدة السعودية'],
+    'اكتتابات': ['اكتتاب', 'طرح عام أولي', 'السوق الموازية نمو طرح', 'هيئة السوق المالية توافق طرح'],
+    'صناديق وصكوك': ['صندوق ريت', 'صندوق استثمار عقاري طرح', 'صكوك صح', 'طرح صكوك'],
+    'عقار': ['مزاد أراضي', 'مزاد عقاري', 'مخطط سكني طرح', 'مساهمة عقارية'],
+    'منصات استثمار': ['تمويل جماعي', 'تصريح منصة استثمار', 'تقنية مالية تصريح', 'منصة ادخار'],
 }
 
 
+# مصادر موثوقة فقط (سعودية رسمية أو اقتصادية معروفة)
+TRUSTED = {
+    'argaam.com': 'أرقام', 'maaal.com': 'صحيفة مال', 'aleqt.com': 'الاقتصادية', 'spa.gov.sa': 'واس',
+    'saudiexchange.sa': 'تداول السعودية', 'cma.org.sa': 'هيئة السوق المالية', 'sama.gov.sa': 'البنك المركزي السعودي',
+    'rega.gov.sa': 'الهيئة العامة للعقار', 'asharqbusiness.com': 'الشرق بلومبرغ', 'cnbcarabia.com': 'CNBC عربية',
+    'alarabiya.net': 'العربية', 'okaz.com.sa': 'عكاظ', 'alriyadh.com': 'الرياض', 'sabq.org': 'سبق',
+}
+SITES = ' OR '.join(f'site:{d}' for d in TRUSTED)
+
+
 def fetch(q):
-    url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode({'q': f'{q} when:7d', 'hl': 'ar', 'gl': 'SA', 'ceid': 'SA:ar'})
+    url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode({'q': f'{q} ({SITES}) when:14d', 'hl': 'ar', 'gl': 'SA', 'ceid': 'SA:ar'})
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 radar'})
     root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
     items = []
@@ -28,13 +38,17 @@ def fetch(q):
         title = html.unescape(it.findtext('title') or '').strip()
         src = it.find('source')
         source = (src.text or '').strip() if src is not None else ''
+        src_url = (src.get('url') or '') if src is not None else ''
+        dom = next((d for d in TRUSTED if d in src_url), None)
+        if not dom:
+            continue  # نتجاهل أي مصدر مو في القائمة الموثوقة
         if source and title.endswith(' - ' + source):
             title = title[: -len(source) - 3]
         try:
             date = parsedate_to_datetime(it.findtext('pubDate')).date().isoformat()
         except Exception:
             date = dt.date.today().isoformat()
-        items.append({'title': title, 'link': it.findtext('link'), 'source': source, 'date': date})
+        items.append({'title': title, 'link': it.findtext('link'), 'source': TRUSTED[dom], 'domain': dom, 'date': date})
     return items
 
 
@@ -51,7 +65,7 @@ CAT_KW = {
 
 def relevant(x):
     t = x['title']
-    return bool(SAUDI.search(t)) and not BLOCK.search(t) and not BLOCK_SRC.search(x.get('source', '')) and bool(CAT_KW[x['cat']].search(t))
+    return bool(x.get('domain') in TRUSTED) and bool(SAUDI.search(t) or x.get('domain', '').endswith('.sa')) and not BLOCK.search(t) and not BLOCK_SRC.search(x.get('source', '')) and bool(CAT_KW[x['cat']].search(t))
 
 
 def norm(t):
