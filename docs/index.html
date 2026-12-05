@@ -31,13 +31,13 @@
   .code { font-size:19px; font-weight:700; } .code small { font-size:12px; color:var(--muted); font-weight:400; margin-inline-start:6px; }
   .action { font-size:13px; font-weight:700; padding:4px 10px; border-radius:20px; white-space:nowrap; }
   .price { font-size:13px; color:var(--muted); margin-top:2px; }
-  .bar { position:relative; height:30px; margin:14px 4px 6px; }
-  .bar .line { position:absolute; top:13px; left:0; right:0; height:4px; border-radius:2px; background:linear-gradient(to left, var(--go) 0%, #d1fae5 50%, #fee2e2 50%, var(--stop) 100%); }
+  .bar { position:relative; height:40px; margin:16px 6px 4px; }
+  .bar .line { position:absolute; top:14px; left:0; right:0; height:12px; border-radius:6px; background:linear-gradient(to left, var(--go) 0%, #d1fae5 50%, #fee2e2 50%, var(--stop) 100%); }
   .bar .pt { position:absolute; top:0; transform:translateX(50%); text-align:center; font-size:11px; color:var(--muted); width:60px; }
   .bar .pt i { display:block; width:2px; height:12px; background:#9ca3af; margin:16px auto 0; }
-  .bar .now { position:absolute; top:7px; width:16px; height:16px; border-radius:50%; background:var(--navy); border:3px solid #fff; box-shadow:0 0 0 1px var(--navy); transform:translateX(50%); }
-  .levels { display:flex; justify-content:space-between; font-size:12px; margin-top:16px; }
-  .levels b { font-size:14px; display:block; }
+  .bar .now { position:absolute; top:7px; width:26px; height:26px; border-radius:50%; background:var(--navy); border:3px solid #fff; box-shadow:0 0 0 1px var(--navy); transform:translateX(50%); }
+  .levels { display:flex; justify-content:space-between; font-size:13px; margin-top:6px; }
+  .levels b { font-size:17px; display:block; }
   .lv-stop b { color:var(--stop); } .lv-entry b { color:var(--navy); } .lv-target b { color:var(--go); }
   .read { font-size:13px; background:#f9fafb; border-inline-start:3px solid; border-radius:8px; padding:7px 10px; margin-top:10px; line-height:1.6; }
   details.help { background:#fff; border-radius:14px; padding:10px 14px; margin:6px 0 4px; box-shadow:0 1px 3px rgba(0,0,0,.06); font-size:13.5px; line-height:1.8; }
@@ -64,14 +64,22 @@
   .news { border-inline-start-color:var(--cc); padding:10px 12px; }
   .news a { color:#111; text-decoration:none; font-size:14.5px; line-height:1.6; }
   .newtag { background:var(--wait-bg); color:var(--wait); font-size:11px; padding:1px 7px; border-radius:10px; margin-inline-start:6px; }
+
+  .hd { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .logo { height:50px; width:auto; background:#fff; border-radius:10px; padding:4px 6px; }
+  .todo { background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:8px 12px; margin-top:10px; font-size:13.5px; line-height:1.8; }
+  .todo b.t { display:block; color:var(--navy); margin-bottom:2px; }
+  .todo ol { margin:0; padding-inline-start:18px; }
+  .wallet { background:#fff; border-radius:14px; padding:10px 14px; margin:6px 0; box-shadow:0 1px 3px rgba(0,0,0,.06); font-size:13.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .wallet input { width:110px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:15px; text-align:center; }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <header>
-  <h1>📡 رادار الفرص</h1>
-  <div class="sub" id="updated">جاري التحميل…</div>
-  <nav><a href="#stocks" id="t-stocks" class="on">📈 الأسهم</a><a href="#out" id="t-out">🧭 فرص خارج السوق</a></nav>
+  <div class="hd"><div><h1>📡 رادار الفرص</h1><div class="sub" id="updated">جاري التحميل…</div></div>
+    <img src="logo.png" alt="ماراثون أول ١٠٠ ألف ريال" class="logo"></div>
+  <nav><a href="#stocks" id="t-stocks" class="on">📈 الأسهم</a><a href="#out" id="t-out">🧭 فرص خارج سوق الأسهم</a></nav>
 </header>
 
 <main id="p-stocks">
@@ -90,8 +98,10 @@
       <li>يسار الشريط (أخضر) = <b>الهدف</b>: السعر اللي نبيع عنده بربح.</li>
       <li>النقطة الكحلية = <b>السعر الحين</b>. كل ما راحت يسار في الأخضر = رابحة، وكل ما راحت يمين في الأحمر = قربت من الوقف.</li>
     </ul>
-    وتحت كل شريط جملة تشرح وضع السهم بالأرقام.
+    وتحت كل شريط جملة تشرح وضع السهم بالأرقام، وصندوق <b>«✋ وش أسوي؟»</b> فيه الخطوات بالترتيب. اكتبي المبلغ اللي تستثمرينه فوق، ونحسب لك كم سهم تشترين.
   </details>
+  <div class="wallet">💼 المبلغ اللي تستثمرينه في الأسهم: <input id="cap" type="number" inputmode="numeric" placeholder="مثلًا 20000"> ﷼
+    <span class="small" style="width:100%">نحسب منه كم سهم تشترين في كل فرصة، بحيث أقصى خسارة لو ضرب الوقف = ١٪ من المبلغ.</span></div>
   <div class="summary" id="summary"></div>
   <div id="groups"></div>
   <div class="legend">
@@ -105,10 +115,14 @@
 </main>
 
 <main id="p-out" hidden>
+  <div class="todo" style="background:#fff;border-style:solid;margin-top:6px"><b class="t">هالصفحة فيها قسمين:</b>
+    <ol><li><b>⭐ أفضل فرص الأسبوع:</b> فرص حقيقية راجعتها وتأكدت من ترخيصها، وكل وحدة فيها «✋ وش أسوي؟» بالخطوات.</li>
+    <li><b>📰 الأخبار:</b> أخبار للاطلاع بس، مو فرص مؤكدة. إذا شد انتباهك خبر، أرسليه لي وأقيّمه لك.</li></ol></div>
   <h2>⭐ أفضل فرص الأسبوع <span class="sub" id="week" style="color:var(--muted);font-weight:400"></span></h2>
   <div id="picks"></div>
-  <h2>📰 آخر الأخبار</h2>
+  <h2>📰 آخر الأخبار (للاطلاع)</h2>
   <div class="cats" id="cats"></div>
+  <div class="todo" id="cathelp"></div>
   <div id="news"></div>
   <p class="note">المصادر: تداول السعودية، هيئة السوق المالية، البنك المركزي، الهيئة العامة للعقار، واس، أرقام، مال، الاقتصادية، الشرق بلومبرغ، CNBC عربية، العربية، عكاظ، الرياض، سبق.<br>
   الأخبار تتحدث كل يوم ٦ الصبح، و«أفضل فرص الأسبوع» كل أحد بعد التأكد من الترخيص. للمتابعة والتعلّم، مو توصية ملزمة.</p>
@@ -138,7 +152,7 @@ function bar(stop, entry, target, now) {
   const p = v => ((v - lo) / span * 100).toFixed(1);  // من اليمين: الوقف ← الدخول ← الهدف
   const e = p(entry);
   return `<div class="bar"><div class="line" style="background:linear-gradient(to left, var(--stop) 0%, #fecaca ${e}%, #bbf7d0 ${e}%, var(--go) 100%)"></div>
-    <div class="now" style="right:calc(${p(now)}% - 8px)"></div></div>
+    <div class="now" style="right:calc(${p(now)}% - 13px)"></div></div>
     <div class="levels"><div class="lv-stop"><b>${esc(stop)}</b>الوقف</div><div class="lv-entry"><b>${esc(entry)}</b>الدخول</div><div class="lv-target"><b>${esc(target)}</b>الهدف</div></div>`;
 }
 function readBar(stop, entry, target, now) {
@@ -152,6 +166,25 @@ function readBar(stop, entry, target, now) {
   const near = (entry - now) / (entry - stop) > 0.6;
   return { t: `${near ? '⚠️' : '📉'} تحت سعر الدخول بـ${pct(entry, now)}٪، وباقي ${pct(now, stop)}٪ على الوقف.${near ? ' قريبة من الوقف، انتبهي.' : ''}`, c: near ? 'var(--stop)' : 'var(--wait)' };
 }
+function getCap() { try { return +localStorage.getItem('radar_cap') || 0; } catch (e) { return 0; } }
+function sizing(entry, stop) {
+  const cap = getCap(); if (!cap || entry <= stop) return '';
+  let n = Math.floor(cap * 0.01 / (entry - stop)); n = Math.min(n, Math.floor(cap / entry));
+  if (n < 1) return '<li>المبلغ صغير على هالسهم، تجاوزيه.</li>';
+  return `<li>الكمية: <b>${n} سهم</b> (تقريبًا ${Math.round(n * entry).toLocaleString('ar-SA')} ﷼). لو ضرب الوقف تخسرين تقريبًا ${Math.round(n * (entry - stop)).toLocaleString('ar-SA')} ﷼ بس.</li>`;
+}
+function todo(k, s, now) {
+  const L = {
+    go: `<li>إذا قررتي تدخلين: اشتري قريب من <b>${esc(s.entry)}</b>، ولا تشترين إذا صار فوق ${(s.entry * 1.02).toFixed(2)} (فاتت الفرصة).</li>
+         ${sizing(s.entry, s.stop)}
+         <li>بعد الشراء على طول: حطي في تطبيق الوسيط <b>أمر وقف خسارة عند ${esc(s.stop)}</b>، و<b>أمر بيع عند ${esc(s.target)}</b>.</li>
+         <li>بعدها خليها على الخطة، والرادار ينبهك إذا وصلت الوقف أو الهدف.</li>`,
+    wait: `<li><b>لا تشترين الحين.</b> الفرصة لسا مبدئية.</li><li>الساعة ٣:٢٥ تتأكد أو تنلغي، ويجيك تنبيه. إذا تأكدت تصير خضراء وفيها خطوات الدخول.</li>`,
+    stop: `<li>إذا كنتِ داخلة: <b>بيعي</b> حسب الخطة، الخسارة الصغيرة جزء طبيعي من المنهج.</li><li>إذا ما دخلتي: تجاهليها.</li>`,
+    done: `<li>إذا كنتِ داخلة ووصل الهدف: بيعي، أو بيعي النص وارفعي الوقف لسعر الدخول عشان ما تخسرين.</li>`,
+  };
+  return L[k] ? `<div class="todo"><b class="t">✋ وش أسوي؟</b><ol>${L[k]}</ol></div>` : '';
+}
 function sigCard(s, k) {
   const now = s.now ?? s.price;
   const rb = readBar(s.stop, s.entry, s.target, now);
@@ -161,6 +194,7 @@ function sigCard(s, k) {
       <span class="action ${KIND[k].cls}">${KIND[k].act}</span></div>
     ${bar(s.stop, s.entry, s.target, now)}
     <div class="read" style="border-color:${rb.c}">${rb.t}</div>
+    ${todo(k, s, now)}
     <div class="why"><b>ليش طلعت:</b> ${esc(s.why)}</div>
     <div class="meta"><span>الحجم ${esc(s.vol_ratio)}× · RSI ${esc(s.rsi)}</span><a href="${esc(s.chart)}" target="_blank" rel="noopener">الشارت ↗</a></div></div>`;
 }
@@ -169,6 +203,7 @@ function candCard(c) {
     <div class="top"><div><span class="code">${esc(c.code)}</span><div class="price">السعر ${esc(c.price)} ﷼ · المقاومة ${esc(c.level)}</div></div>
       <span class="action s-watch">باقي ${esc(c.gap_pct)}٪</span></div>
     <div class="read" style="border-color:var(--watch)">👀 السهم تحت المقاومة بـ${esc(c.gap_pct)}٪. إذا اخترقها بحجم عالي، تتحول لفرصة ويجيك تنبيه.</div>
+    <div class="todo"><b class="t">✋ وش أسوي؟</b><ol><li><b>لا تشترين الحين.</b> ما فيه فرصة لين يخترق ${esc(c.level)}.</li><li>إذا تبين تراقبينه بنفسك: حطي تنبيه سعر عند ${esc(c.level)} في تطبيق الوسيط.</li></ol></div>
     <div class="meta"><span>الحجم ${esc(c.vol_ratio)}× · RSI ${esc(c.rsi)}</span><a href="${esc(c.chart)}" target="_blank" rel="noopener">الشارت ↗</a></div></div>`;
 }
 let FILTER = null, D = null;
@@ -188,6 +223,8 @@ function renderStocks() {
     return `<h2><span class="dot" style="background:${KIND[k].dot}"></span>${KIND[k].title} (${items.length})</h2>${body}`;
   }).join('');
 }
+(() => { const c = $('cap'); const v = getCap(); if (v) c.value = v;
+  c.addEventListener('input', () => { try { localStorage.setItem('radar_cap', c.value); } catch (e) {} if (D) renderStocks(); }); })();
 fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
   D = d; $('updated').textContent = 'آخر تحديث: ' + (d.updated || '—') + ' بتوقيت الرياض'; renderStocks();
 }).catch(() => { $('updated').textContent = 'ما فيه بيانات لين الحين'; });
@@ -203,12 +240,21 @@ fetch('picks.json?t=' + Date.now()).then(r => r.json()).then(p => {
     <div class="rows"><p>${esc(x.summary)}</p>
       ${x.suits ? `<p><b>تناسب:</b> ${esc(x.suits)}</p>` : ''}${x.risks ? `<p><b>المخاطر:</b> ${esc(x.risks)}</p>` : ''}
       <p><b>الترخيص:</b> ${esc(x.license || '—')}</p></div>
+    ${x.action ? `<div class="todo"><b class="t">✋ وش أسوي؟</b>${esc(x.action)}</div>` : ''}
     ${x.link ? `<div class="meta"><span></span><a href="${esc(x.link)}" target="_blank" rel="noopener">المصدر ↗</a></div>` : ''}</div>`).join('')
     : '<div class="empty">أول مراجعة تنزل يوم الأحد.</div>';
 }).catch(() => { $('picks').innerHTML = '<div class="empty">أول مراجعة تنزل يوم الأحد.</div>'; });
 
+const HELP = {
+  'الكل': 'اختاري نوع من فوق، ويطلع لك كيف تتعاملين مع أخباره.',
+  'اكتتابات': '<b class="t">✋ كيف أتصرف مع خبر اكتتاب؟</b><ol><li>شوفي تاريخ بداية ونهاية الاكتتاب للأفراد.</li><li>الاكتتاب يكون من تطبيق بنكك أو الوسيط، في قسم «الاكتتابات».</li><li>اقري نشرة الإصدار (أرباح الشركة، ونسبة الطرح) قبل ما تقررين، واكتتبي بمبلغ تقدرين تتحملين تذبذبه.</li></ol>',
+  'صناديق وصكوك': '<b class="t">✋ كيف أتصرف مع خبر صندوق أو صكوك؟</b><ol><li>الصكوك (مثل صح) عائدها شبه ثابت ومخاطرتها قليلة، تنفع للادخار.</li><li>صناديق الريت توزع أرباح من إيجارات، وتتداول مثل الأسهم.</li><li>شوفي الحد الأدنى للاشتراك ومدة الطرح، والاشتراك يكون من بنكك أو الوسيط.</li></ol>',
+  'عقار': '<b class="t">✋ كيف أتصرف مع خبر عقار أو مزاد؟</b><ol><li>المزادات الرسمية تكون عبر منصات مرخصة من الهيئة العامة للعقار (مثل إنفاذ).</li><li>شوفي موعد المزاد وشروط التسجيل ومبلغ العربون.</li><li>لا تدفعين لأي جهة خارج المنصات الرسمية.</li></ol>',
+  'منصات استثمار': '<b class="t">✋ كيف أتصرف مع خبر منصة استثمار؟</b><ol><li>تأكدي إن المنصة مرخصة: هيئة السوق المالية أو البنك المركزي (موجودة في قوائمهم الرسمية).</li><li>ابدئي بمبلغ صغير، واقري شروط السحب والمدة.</li><li>أي «عائد مضمون» عالي = علامة خطر.</li></ol>',
+};
 let NEWS = [], CAT = 'الكل';
 function renderNews() {
+  $('cathelp').innerHTML = HELP[CAT] || '';
   $('cats').innerHTML = Object.keys(CATS).map(c => `<button class="cat ${CATS[c]} ${c === CAT ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   $('cats').querySelectorAll('.cat').forEach(b => b.onclick = () => { CAT = b.dataset.c; renderNews(); });
   const list = NEWS.filter(x => CAT === 'الكل' || x.cat === CAT).slice(0, 60);
