@@ -65,6 +65,8 @@
   .news a { color:#111; text-decoration:none; font-size:14.5px; line-height:1.6; }
   .newtag { background:var(--wait-bg); color:var(--wait); font-size:11px; padding:1px 7px; border-radius:10px; margin-inline-start:6px; }
 
+  .fs { display:flex; align-items:center; gap:6px; margin-top:6px; font-size:12px; }
+  .fs button { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:8px; padding:3px 10px; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; }
   .hd { display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .logo { height:50px; width:auto; background:#fff; border-radius:10px; padding:4px 6px; }
   .todo { background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:8px 12px; margin-top:10px; font-size:13.5px; line-height:1.8; }
@@ -77,7 +79,8 @@
 </head>
 <body>
 <header>
-  <div class="hd"><div><h1>📡 رادار الفرص</h1><div class="sub" id="updated">جاري التحميل…</div></div>
+  <div class="hd"><div><h1>📡 رادار الفرص</h1><div class="sub" id="updated">جاري التحميل…</div>
+    <div class="fs"><span>حجم الخط</span><button id="fs-dn" aria-label="تصغير الخط">أ−</button><button id="fs-up" aria-label="تكبير الخط">أ+</button></div></div>
     <img src="logo.png" alt="ماراثون أول ١٠٠ ألف ريال" class="logo"></div>
   <nav><a href="#stocks" id="t-stocks" class="on">📈 الأسهم</a><a href="#out" id="t-out">🧭 فرص خارج سوق الأسهم</a></nav>
 </header>
@@ -265,6 +268,16 @@ function renderNews() {
 }
 fetch('news.json?t=' + Date.now()).then(r => r.json()).then(n => { NEWS = n.items || []; renderNews(); }).catch(renderNews);
 
+(() => {
+  const steps = [0.9, 1, 1.15, 1.3, 1.45]; let i = 1;
+  try { const v = +localStorage.getItem('radar_fs'); if (steps.includes(v)) i = steps.indexOf(v); } catch (e) {}
+  const apply = () => { document.querySelectorAll('main').forEach(m => m.style.zoom = steps[i]);
+    $('fs-dn').disabled = i === 0; $('fs-up').disabled = i === steps.length - 1;
+    try { localStorage.setItem('radar_fs', steps[i]); } catch (e) {} };
+  $('fs-up').onclick = () => { i = Math.min(i + 1, steps.length - 1); apply(); };
+  $('fs-dn').onclick = () => { i = Math.max(i - 1, 0); apply(); };
+  apply();
+})();
 function showTab() {
   const out = location.hash === '#out';
   $('p-out').hidden = !out; $('p-stocks').hidden = out;
