@@ -104,6 +104,17 @@
   .offer h4 { margin:0 0 4px; font-size:15px; }
   .ogrid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0; text-align:center; }
   .ogrid div { background:#fff; border-radius:8px; padding:6px 2px; } .ogrid b { display:block; font-size:14px; } .ogrid span { font-size:11px; color:var(--muted); }
+
+  .fold { margin-top:8px; border-radius:10px; background:#f8fafc; }
+  .fold summary { list-style:none; cursor:pointer; padding:7px 10px; font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:8px; color:var(--navy); }
+  .fold summary::-webkit-details-marker { display:none; }
+  .fold summary::after { content:'▾'; margin-inline-start:auto; color:var(--muted); transition:transform .2s; }
+  .fold[open] summary::after { transform:rotate(180deg); }
+  .fold .ic { width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-weight:800; flex:none; }
+  .fq .ic { background:#2563eb; }
+  .fi { background:#fff7ed; } .fi .ic { background:#ea580c; } .fi summary { color:#9a3412; }
+  .fb { padding:0 12px 10px; font-size:13.5px; line-height:1.8; } .fb ol, .fb ul { margin:4px 0; padding-inline-start:18px; }
+  details.help.fold { background:#fff; padding:0; } details.help.fold summary { padding:10px 14px; }
   .small { font-size:12px; color:var(--muted); }
   [hidden] { display:none !important; }
 </style>
@@ -117,7 +128,7 @@
 </header>
 
 <main id="p-stocks">
-  <details class="help"><summary>📖 كيف أقرأ الصفحة؟</summary>
+  <details class="help fold fq"><summary><span class="ic">؟</span>كيف أقرأ الصفحة؟</summary><div class="fb">
     <ul>
       <li><b style="color:var(--go)">أخضر «جاهزة للدخول»</b>: الفرصة ثبتت بإغلاق السوق، والخطة (دخول/وقف/هدف) جاهزة.</li>
       <li><b style="color:var(--wait)">برتقالي «انتظري الإغلاق»</b>: طلعت خلال اليوم. ممكن تثبت أو تنلغي الساعة ٣:٢٥.</li>
@@ -132,24 +143,25 @@
       <li>يسار الشريط (أخضر) = <b>الهدف</b>: السعر اللي نبيع عنده بربح.</li>
       <li>النقطة الكحلية = <b>السعر الحين</b>. كل ما راحت يسار في الأخضر = رابحة، وكل ما راحت يمين في الأحمر = قربت من الوقف.</li>
     </ul>
-    وتحت كل شريط جملة تشرح وضع السهم بالأرقام، وصندوق <b>«✋ وش أسوي؟»</b> فيه الخطوات بالترتيب. اكتبي المبلغ اللي تستثمرينه فوق، ونحسب لك كم سهم تشترين.
-  </details>
+    <b>العلامات:</b> <span style="color:#2563eb;font-weight:800">؟</span> = شرح إذا احتجتيه، و<span style="color:#ea580c;font-weight:800">!</span> = شي مهم (الخطوات أو المخاطر). اضغطي عليها تنفتح.
+  </div></details>
   <div class="wallet">💼 المبلغ اللي تستثمرينه في الأسهم: <input id="cap" type="number" inputmode="numeric" placeholder="مثلًا 20000"> ﷼
-    <span class="small" style="width:100%">نحسب منه كم سهم تشترين في كل فرصة، بحيث أقصى خسارة لو ضرب الوقف = ١٪ من المبلغ.</span></div>
+    <details class="fold fq" style="width:100%;margin-top:4px"><summary><span class="ic">؟</span>ليش أكتب المبلغ؟</summary><div class="fb">نحسب منه كم سهم تشترين في كل فرصة، بحيث أقصى خسارة لو ضرب الوقف = ١٪ من المبلغ. المبلغ ينحفظ في جوالك بس.</div></details></div>
   <div class="summary" id="summary"></div>
   <div id="groups"></div>
-  <div class="legend">
+  <details class="fold fq" style="margin-top:18px"><summary><span class="ic">؟</span>معنى الألوان وملاحظات</summary><div class="fb">
+  <div class="legend" style="margin-top:4px">
     <span style="--c:var(--go)">أخضر: فرصة مؤكدة بالإغلاق</span>
     <span style="--c:var(--wait)">برتقالي: مبدئية، تنتظر الإغلاق</span>
     <span style="--c:var(--watch)">أزرق: قريبة من فرصة، راقبيها</span>
     <span style="--c:var(--stop)">أحمر: ضربت الوقف أو انلغت</span>
     <span style="--c:var(--done)">رمادي: وصلت الهدف أو انتهت</span>
   </div>
-  <p class="note">القواعد مبدئية وتتحدّث بقواعد منهجك. الأسعار متأخرة تقريبًا ١٥ دقيقة. تحليل آلي للتعلّم، مو ضمان ولا توصية ملزمة.</p>
+  <p class="note">القواعد مبدئية وتتحدّث بقواعد منهجك. الأسعار متأخرة تقريبًا ١٥ دقيقة. تحليل آلي للتعلّم، مو ضمان ولا توصية ملزمة.</p></div></details>
 </main>
 
 <main id="p-gold" hidden>
-  <details class="help"><summary>📖 كيف أقرأ هالصفحة؟</summary>
+  <details class="help fold fq"><summary><span class="ic">؟</span>كيف أقرأ هالصفحة؟</summary><div class="fb">
     <ul>
       <li><b>الأسعار</b> بالريال للجرام، وتتحدث مرتين باليوم (٧ الصبح و٥ العصر). الأخضر = ارتفع، والأحمر = نزل.</li>
       <li><b>اتجاه الذهب</b>: نجمع كل العوامل اللي تأثر على الذهب. إذا أغلبها يدعمه = «يميل للصعود»، وإذا أغلبها يضغط عليه = «يميل للنزول».</li>
@@ -157,7 +169,7 @@
       <li><b>توقعات بيوت المال</b>: وين تتوقع البنوك الكبرى يوصل سعر الذهب، محوّلة لسعر جرام عيار ٢٤ بالريال.</li>
       <li>هذي قراءة للعوامل، مو توقع مضمون. الذهب للمدى الطويل، ومو للمضاربة اليومية.</li>
     </ul>
-  </details>
+  </div></details>
   <div id="gprices"></div>
   <div id="goutlook"></div>
   <div id="greview"></div>
@@ -165,27 +177,30 @@
   <div id="gfactors"></div>
   <h2>🏦 توقعات بيوت المال الكبرى</h2>
   <div id="gbanks"></div>
-  <p class="note" id="gnote"></p>
+  <details class="fold fq" style="margin-top:16px"><summary><span class="ic">؟</span>المصادر وملاحظات</summary><div class="fb note" id="gnote" style="margin:0"></div></details>
 </main>
 
 <main id="p-out" hidden>
-  <div class="todo" style="background:#fff;border-style:solid;margin-top:6px"><b class="t">هالصفحة فيها ثلاثة أقسام:</b>
+  <details class="help fold fq"><summary><span class="ic">؟</span>وش في هالصفحة؟</summary><div class="fb">
     <ol><li><b>🏢 فرص التطبيقات العقارية:</b> الطروحات الجديدة داخل التطبيقات العقارية المرخصة، مرتبة حسب التطبيق: وين الطرح، وعائده ومدته، وليش يعتبر فرصة، ومخاطره.</li><li><b>⭐ أفضل فرص الأسبوع:</b> فرص حقيقية راجعتها وتأكدت من ترخيصها، وكل وحدة فيها «✋ وش أسوي؟» بالخطوات.</li>
-    <li><b>📰 الأخبار:</b> أخبار للاطلاع بس، مو فرص مؤكدة. إذا شد انتباهك خبر، أرسليه لي وأقيّمه لك.</li></ol></div>
+    <li><b>📰 الأخبار:</b> أخبار للاطلاع بس، مو فرص مؤكدة. إذا شد انتباهك خبر، أرسليه لي وأقيّمه لك.</li></ol>
+    <b>العلامات:</b> <span style="color:#2563eb;font-weight:800">؟</span> = شرح، و<span style="color:#ea580c;font-weight:800">!</span> = مهم. اضغطي عليها تنفتح.</div></details>
   <h2>🏢 فرص التطبيقات العقارية <span class="sub" id="appweek" style="color:var(--muted);font-weight:400"></span></h2>
   <div id="apps"></div>
   <h2>⭐ أفضل فرص الأسبوع <span class="sub" id="week" style="color:var(--muted);font-weight:400"></span></h2>
   <div id="picks"></div>
   <h2>📰 آخر الأخبار (للاطلاع)</h2>
   <div class="cats" id="cats"></div>
-  <div class="todo" id="cathelp"></div>
+  <div id="cathelp"></div>
   <div id="news"></div>
-  <p class="note">المصادر: تداول السعودية، هيئة السوق المالية، البنك المركزي، الهيئة العامة للعقار، واس، أرقام، مال، الاقتصادية، الشرق بلومبرغ، CNBC عربية، العربية، عكاظ، الرياض، سبق.<br>
-  الأخبار تتحدث كل يوم ٦ الصبح، و«أفضل فرص الأسبوع» كل أحد بعد التأكد من الترخيص. للمتابعة والتعلّم، مو توصية ملزمة.</p>
+  <details class="fold fq" style="margin-top:16px"><summary><span class="ic">؟</span>المصادر وملاحظات</summary><div class="fb note" style="margin:0">المصادر: تداول السعودية، هيئة السوق المالية، البنك المركزي، الهيئة العامة للعقار، واس، أرقام، مال، الاقتصادية، الشرق بلومبرغ، CNBC عربية، العربية، عكاظ، الرياض، سبق.<br>
+  الأخبار تتحدث كل يوم ٦ الصبح، و«أفضل فرص الأسبوع» كل أحد بعد التأكد من الترخيص. للمتابعة والتعلّم، مو توصية ملزمة.</div></details>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
+const Q = (label, html) => `<details class="fold fq"><summary><span class="ic">؟</span>${label}</summary><div class="fb">${html}</div></details>`;
+const IMP = (label, html) => `<details class="fold fi"><summary><span class="ic">!</span>${label}</summary><div class="fb">${html}</div></details>`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const todayStr = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 
@@ -239,7 +254,7 @@ function todo(k, s, now) {
     stop: `<li>إذا كنتِ داخلة: <b>بيعي</b> حسب الخطة، الخسارة الصغيرة جزء طبيعي من المنهج.</li><li>إذا ما دخلتي: تجاهليها.</li>`,
     done: `<li>إذا كنتِ داخلة ووصل الهدف: بيعي، أو بيعي النص وارفعي الوقف لسعر الدخول عشان ما تخسرين.</li>`,
   };
-  return L[k] ? `<div class="todo"><b class="t">✋ وش أسوي؟</b><ol>${L[k]}</ol></div>` : '';
+  return L[k] ? IMP('وش أسوي؟', `<ol>${L[k]}</ol>`) : '';
 }
 function sigCard(s, k) {
   const now = s.now ?? s.price;
@@ -251,7 +266,7 @@ function sigCard(s, k) {
     ${bar(s.stop, s.entry, s.target, now)}
     <div class="read" style="border-color:${rb.c}">${rb.t}</div>
     ${todo(k, s, now)}
-    <div class="why"><b>ليش طلعت:</b> ${esc(s.why)}</div>
+    ${Q('ليش طلعت؟', esc(s.why))}
     <div class="meta"><span>الحجم ${esc(s.vol_ratio)}× · RSI ${esc(s.rsi)}</span><a href="${esc(s.chart)}" target="_blank" rel="noopener">الشارت ↗</a></div></div>`;
 }
 function candCard(c) {
@@ -259,7 +274,7 @@ function candCard(c) {
     <div class="top"><div><span class="code">${esc(c.code)}</span><div class="price">السعر ${esc(c.price)} ﷼ · المقاومة ${esc(c.level)}</div></div>
       <span class="action s-watch">باقي ${esc(c.gap_pct)}٪</span></div>
     <div class="read" style="border-color:var(--watch)">👀 السهم تحت المقاومة بـ${esc(c.gap_pct)}٪. إذا اخترقها بحجم عالي، تتحول لفرصة ويجيك تنبيه.</div>
-    <div class="todo"><b class="t">✋ وش أسوي؟</b><ol><li><b>لا تشترين الحين.</b> ما فيه فرصة لين يخترق ${esc(c.level)}.</li><li>إذا تبين تراقبينه بنفسك: حطي تنبيه سعر عند ${esc(c.level)} في تطبيق الوسيط.</li></ol></div>
+    ${IMP('وش أسوي؟', `<ol><li><b>لا تشترين الحين.</b> ما فيه فرصة لين يخترق ${esc(c.level)}.</li><li>إذا تبين تراقبينه بنفسك: حطي تنبيه سعر عند ${esc(c.level)} في تطبيق الوسيط.</li></ol>`)}
     <div class="meta"><span>الحجم ${esc(c.vol_ratio)}× · RSI ${esc(c.rsi)}</span><a href="${esc(c.chart)}" target="_blank" rel="noopener">الشارت ↗</a></div></div>`;
 }
 let FILTER = null, D = null;
@@ -293,10 +308,10 @@ fetch('picks.json?t=' + Date.now()).then(r => r.json()).then(p => {
   $('picks').innerHTML = (p.picks || []).length ? p.picks.map(x => `<div class="card pick ${CATS[x.cat] || 'c-all'}">
     <div class="top"><h3>${esc(x.title)}</h3><span class="pill">${esc(x.cat)}</span></div>
     ${x.when ? `<div style="margin-top:6px"><span class="when ${whenCls[x.when] || 'w-soon'}">${esc(x.when)}</span> <span class="price">${esc(x.dates || '')}</span></div>` : ''}
-    <div class="rows"><p>${esc(x.summary)}</p>
-      ${x.suits ? `<p><b>تناسب:</b> ${esc(x.suits)}</p>` : ''}${x.risks ? `<p><b>المخاطر:</b> ${esc(x.risks)}</p>` : ''}
-      <p><b>الترخيص:</b> ${esc(x.license || '—')}</p></div>
-    ${x.action ? `<div class="todo"><b class="t">✋ وش أسوي؟</b>${esc(x.action)}</div>` : ''}
+    <div class="rows"><p>${esc(x.summary)}</p></div>
+    ${x.action ? IMP('وش أسوي؟', esc(x.action)) : ''}
+    ${x.risks ? IMP('المخاطر', esc(x.risks)) : ''}
+    ${Q('تناسب مين؟ والترخيص', `${x.suits ? `<b>تناسب:</b> ${esc(x.suits)}<br>` : ''}<b>الترخيص:</b> ${esc(x.license || '—')}`)}
     ${x.link ? `<div class="meta"><span></span><a href="${esc(x.link)}" target="_blank" rel="noopener">المصدر ↗</a></div>` : ''}</div>`).join('')
     : '<div class="empty">أول مراجعة تنزل يوم الأحد.</div>';
 }).catch(() => { $('picks').innerHTML = '<div class="empty">أول مراجعة تنزل يوم الأحد.</div>'; });
@@ -310,7 +325,7 @@ const HELP = {
 };
 let NEWS = [], CAT = 'الكل';
 function renderNews() {
-  $('cathelp').innerHTML = HELP[CAT] || '';
+  $('cathelp').innerHTML = CAT === 'الكل' ? '' : Q('كيف أتصرف مع هالأخبار؟', (HELP[CAT] || '').replace(/<b class="t">.*?<\/b>/, ''));
   $('cats').innerHTML = Object.keys(CATS).map(c => `<button class="cat ${CATS[c]} ${c === CAT ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   $('cats').querySelectorAll('.cat').forEach(b => b.onclick = () => { CAT = b.dataset.c; renderNews(); });
   const list = NEWS.filter(x => CAT === 'الكل' || x.cat === CAT).slice(0, 60);
@@ -346,20 +361,21 @@ fetch('gold.json?t=' + Date.now()).then(r => r.json()).then(g => {
     <div class="top"><div><div class="small">الفضة — سعر الجرام</div><div class="big" style="font-size:28px">${fmt(P.silver_g)} <span style="font-size:16px">﷼</span></div></div>
       <div style="text-align:center"><div class="small">اليوم</div><div style="font-size:17px;font-weight:700">${pc(P.silver_chg.d)}</div></div></div>
     <div class="chg"><span>الكيلو ${fmt(P.silver_kg, 0)} ﷼</span><span>أسبوع ${pc(P.silver_chg.w)}</span><span>شهر ${pc(P.silver_chg.m)}</span><span>سنة ${pc(P.silver_chg.y)}</span></div>
-    <div class="read" style="border-color:#94a3b8">نسبة الذهب للفضة ${fmt(P.gold_silver_ratio, 1)}: يعني أونصة ذهب = ${fmt(P.gold_silver_ratio, 0)} أونصة فضة. كل ما كانت النسبة عالية (فوق ٨٠)، تعتبر الفضة رخيصة نسبيًا مقارنة بالذهب.</div></div>` : ''}`;
+    ${Q(`نسبة الذهب للفضة: ${fmt(P.gold_silver_ratio, 1)}، وش تعني؟`, `يعني أونصة ذهب = ${fmt(P.gold_silver_ratio, 0)} أونصة فضة. كل ما كانت النسبة عالية (فوق ٨٠)، تعتبر الفضة رخيصة نسبيًا مقارنة بالذهب.`)}</div>` : ''}`;
   const O = { up: ['↗', 'var(--go)', 's-go'], down: ['↘', 'var(--stop)', 's-stop'], flat: ['→', 'var(--wait)', 's-wait'] }[g.outlook];
   $('goutlook').innerHTML = `<div class="card gauge ${O[2]}" style="border-color:${O[1]}">
     <div class="small">اتجاه الذهب للفترة الجاية (أسابيع إلى شهور)</div>
     <div class="arrow" style="color:${O[1]}">${O[0]}</div><div class="lbl" style="color:${O[1]}">${esc(g.outlook_text)}</div>
     <div class="cnt">🟢 ${g.support} عوامل تدعمه · 🔴 ${g.pressure} عوامل تضغط عليه</div></div>`;
   $('greview').innerHTML = (R.summary || R.meaning) ? `<div class="card" style="border-color:var(--navy)">
-    ${R.summary ? `<p style="margin:0 0 6px;font-size:14px;line-height:1.8"><b style="color:var(--navy)">📝 خلاصة الأسبوع${R.week ? ' (' + esc(R.week) + ')' : ''}:</b> ${esc(R.summary)}</p>` : ''}
-    ${R.meaning ? `<div class="todo"><b class="t">✋ وش يعني لي؟</b>${esc(R.meaning)}</div>` : ''}</div>`
+    <b style="color:var(--navy)">📝 مراجعة الأسبوع${R.week ? ' (' + esc(R.week) + ')' : ''}</b>
+    ${R.meaning ? IMP('وش يعني لي؟', esc(R.meaning)) : ''}
+    ${R.summary ? Q('وش صار للذهب هالأسبوع؟', esc(R.summary)) : ''}</div>`
     : '<div class="empty">خلاصة الأسبوع وتوقعات البنوك تنزل كل أحد.</div>';
   const col = sc => sc > 0 ? 'var(--go)' : sc < 0 ? 'var(--stop)' : '#9ca3af';
   $('gfactors').innerHTML = g.factors.map(f => `<div class="card" style="border-color:${col(f.score)}"><div class="fac">
     <span class="d" style="background:${col(f.score)}"></span><div><b>${esc(f.name)}</b>${f.weekly ? '<span class="wk">مراجعة أسبوعية</span>' : ''}
-    <div class="v">${esc(f.value || '')}</div><p>${esc(f.text)}</p><div class="small">المصدر: ${esc(f.source || '')}</div></div></div></div>`).join('');
+    <div class="v">${esc(f.value || '')}</div></div></div>${Q('ليش؟', `${esc(f.text)}<div class="small">المصدر: ${esc(f.source || '')}</div>`)}</div>`).join('');
   const banks = R.banks || [];
   $('gbanks').innerHTML = banks.length ? `<table class="banks"><tr><th>الجهة</th><th>السعر المتوقع للأونصة</th><th>جرام ٢٤ بالريال</th><th>المدة</th></tr>
     ${banks.map(b => `<tr><td>${b.link ? `<a href="${esc(b.link)}" target="_blank" rel="noopener">${esc(b.bank)}</a>` : esc(b.bank)}<div class="small">${esc(b.date || '')}</div></td>
@@ -375,13 +391,13 @@ fetch('apps.json?t=' + Date.now()).then(r => r.json()).then(a => {
   const apps = a.apps || [];
   $('apps').innerHTML = apps.length ? apps.map(ap => `<div class="card app c-re pick">
     <div class="top"><h3>${esc(ap.name)}</h3><span class="pill">${esc(ap.license_short || 'مرخص')}</span></div>
-    ${ap.features ? `<p class="small" style="margin:6px 0 0;line-height:1.7"><b style="color:var(--navy)">ميزات التطبيق:</b> ${esc(ap.features)}</p>` : ''}
+    ${ap.features ? Q('ميزات التطبيق', esc(ap.features)) : ''}
     ${(ap.offers || []).length ? ap.offers.map(o => `<div class="offer">
       <div class="top"><h4>${esc(o.title)}</h4>${o.status ? `<span class="when ${stCls2[o.status] || 'w-soon'}">${esc(o.status)}</span>` : ''}</div>
       <div class="small">${esc([o.location, o.type].filter(Boolean).join(' · '))}</div>
       <div class="ogrid"><div><b>${esc(o.target_return || '—')}</b><span>العائد المستهدف</span></div><div><b>${esc(o.duration || '—')}</b><span>المدة</span></div><div><b>${esc(o.min || '—')}</b><span>الحد الأدنى</span></div></div>
-      ${o.why ? `<p style="margin:4px 0;font-size:13.5px;line-height:1.7"><b style="color:var(--go)">ليش فرصة:</b> ${esc(o.why)}</p>` : ''}
-      ${o.risks ? `<p style="margin:4px 0;font-size:13.5px;line-height:1.7"><b style="color:var(--stop)">المخاطر:</b> ${esc(o.risks)}</p>` : ''}
+      ${o.why ? Q('ليش فرصة؟', esc(o.why)) : ''}
+      ${o.risks ? IMP('المخاطر', esc(o.risks)) : ''}
       ${o.link ? `<div class="meta"><span>${esc(o.date || '')}</span><a href="${esc(o.link)}" target="_blank" rel="noopener">التفاصيل ↗</a></div>` : ''}</div>`).join('')
       : '<div class="empty">ما فيه طروحات جديدة معلنة هالأسبوع.</div>'}
     <div class="small" style="margin-top:8px"><b>الترخيص:</b> ${esc(ap.license || '—')}${ap.link ? ` · <a href="${esc(ap.link)}" target="_blank" rel="noopener">موقع التطبيق ↗</a>` : ''}</div></div>`).join('')
