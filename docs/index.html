@@ -19,7 +19,7 @@
   header h1 { margin:0; font-size:20px; }
   .sub { font-size:12px; opacity:.85; margin-top:2px; }
   nav { display:flex; gap:4px; margin-top:12px; }
-  nav a { flex:1; text-align:center; color:#fff; text-decoration:none; padding:9px 0; font-size:14px; border-radius:10px 10px 0 0; opacity:.75; }
+  nav a { flex:1; text-align:center; color:#fff; text-decoration:none; padding:9px 0; font-size:13px; border-radius:10px 10px 0 0; opacity:.75; }
   nav a.on { background:var(--bg); color:var(--navy); font-weight:700; opacity:1; }
   main { max-width:760px; margin:0 auto; padding:10px 12px 40px; }
   .summary { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:4px 0 10px; }
@@ -80,6 +80,31 @@
   .todo ol { margin:0; padding-inline-start:18px; }
   .wallet { background:#fff; border-radius:14px; padding:10px 14px; margin:6px 0; box-shadow:0 1px 3px rgba(0,0,0,.06); font-size:13.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .wallet input { width:110px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:15px; text-align:center; }
+
+  .big { font-size:34px; font-weight:800; color:var(--navy); }
+  .up { color:var(--go); } .dn { color:var(--stop); }
+  .pgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; text-align:center; }
+  .pgrid div { background:var(--bg); border-radius:10px; padding:7px 2px; } .pgrid b { display:block; font-size:16px; } .pgrid span { font-size:11px; color:var(--muted); }
+  .chg { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; font-size:12px; }
+  .chg span { background:var(--bg); border-radius:20px; padding:3px 10px; }
+  .gauge { text-align:center; padding:16px 12px; }
+  .gauge .arrow { font-size:54px; line-height:1; }
+  .gauge .lbl { font-size:22px; font-weight:800; margin-top:4px; }
+  .gauge .cnt { font-size:13px; color:var(--muted); margin-top:6px; }
+  .fac { display:flex; gap:10px; align-items:flex-start; }
+  .fac .d { width:14px; height:14px; border-radius:50%; flex:none; margin-top:5px; }
+  .fac b { font-size:15px; } .fac .v { font-size:12.5px; color:var(--muted); margin:2px 0; }
+  .fac p { margin:4px 0 0; font-size:13.5px; line-height:1.7; }
+  .wk { font-size:11px; background:#eef2ff; color:var(--navy); padding:1px 7px; border-radius:10px; margin-inline-start:6px; }
+  table.banks { width:100%; border-collapse:collapse; font-size:13px; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  table.banks th { background:var(--navy); color:#fff; padding:8px 6px; font-weight:600; }
+  table.banks td { padding:8px 6px; border-bottom:1px solid #eef0f4; text-align:center; } table.banks td:first-child { text-align:start; }
+  .app h3 { margin:0; font-size:17px; color:var(--navy); }
+  .offer { background:#f8fafc; border-radius:12px; padding:10px 12px; margin-top:10px; border-inline-start:4px solid var(--c-re, #ea580c); }
+  .offer h4 { margin:0 0 4px; font-size:15px; }
+  .ogrid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0; text-align:center; }
+  .ogrid div { background:#fff; border-radius:8px; padding:6px 2px; } .ogrid b { display:block; font-size:14px; } .ogrid span { font-size:11px; color:var(--muted); }
+  .small { font-size:12px; color:var(--muted); }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -88,7 +113,7 @@
   <div class="hd"><div><h1>📡 رادار الفرص</h1><div class="sub" id="updated">جاري التحميل…</div>
     <div class="fs"><span>حجم الخط</span><button id="fs-dn" aria-label="تصغير الخط">أ−</button><button id="fs-up" aria-label="تكبير الخط">أ+</button></div></div>
     <img src="logo.png" alt="ماراثون أول ١٠٠ ألف ريال" class="logo"></div>
-  <nav><a href="#stocks" id="t-stocks" class="on">📈 الأسهم</a><a href="#out" id="t-out">🧭 فرص خارج سوق الأسهم</a></nav>
+  <nav><a href="#stocks" id="t-stocks" class="on">📈 الأسهم</a><a href="#gold" id="t-gold">🥇 الذهب والفضة</a><a href="#out" id="t-out">🧭 فرص أخرى</a></nav>
 </header>
 
 <main id="p-stocks">
@@ -123,10 +148,32 @@
   <p class="note">القواعد مبدئية وتتحدّث بقواعد منهجك. الأسعار متأخرة تقريبًا ١٥ دقيقة. تحليل آلي للتعلّم، مو ضمان ولا توصية ملزمة.</p>
 </main>
 
+<main id="p-gold" hidden>
+  <details class="help"><summary>📖 كيف أقرأ هالصفحة؟</summary>
+    <ul>
+      <li><b>الأسعار</b> بالريال للجرام، وتتحدث مرتين باليوم (٧ الصبح و٥ العصر). الأخضر = ارتفع، والأحمر = نزل.</li>
+      <li><b>اتجاه الذهب</b>: نجمع كل العوامل اللي تأثر على الذهب. إذا أغلبها يدعمه = «يميل للصعود»، وإذا أغلبها يضغط عليه = «يميل للنزول».</li>
+      <li><b>العوامل</b>: 🟢 يدعم الذهب، 🔴 يضغط عليه، ⚪ محايد. وتحت كل عامل جملة تشرح ليش.</li>
+      <li><b>توقعات بيوت المال</b>: وين تتوقع البنوك الكبرى يوصل سعر الذهب، محوّلة لسعر جرام عيار ٢٤ بالريال.</li>
+      <li>هذي قراءة للعوامل، مو توقع مضمون. الذهب للمدى الطويل، ومو للمضاربة اليومية.</li>
+    </ul>
+  </details>
+  <div id="gprices"></div>
+  <div id="goutlook"></div>
+  <div id="greview"></div>
+  <h2>🔍 العوامل المؤثرة على الذهب</h2>
+  <div id="gfactors"></div>
+  <h2>🏦 توقعات بيوت المال الكبرى</h2>
+  <div id="gbanks"></div>
+  <p class="note" id="gnote"></p>
+</main>
+
 <main id="p-out" hidden>
-  <div class="todo" style="background:#fff;border-style:solid;margin-top:6px"><b class="t">هالصفحة فيها قسمين:</b>
-    <ol><li><b>⭐ أفضل فرص الأسبوع:</b> فرص حقيقية راجعتها وتأكدت من ترخيصها، وكل وحدة فيها «✋ وش أسوي؟» بالخطوات.</li>
+  <div class="todo" style="background:#fff;border-style:solid;margin-top:6px"><b class="t">هالصفحة فيها ثلاثة أقسام:</b>
+    <ol><li><b>🏢 فرص التطبيقات العقارية:</b> الطروحات الجديدة داخل التطبيقات العقارية المرخصة، مرتبة حسب التطبيق: وين الطرح، وعائده ومدته، وليش يعتبر فرصة، ومخاطره.</li><li><b>⭐ أفضل فرص الأسبوع:</b> فرص حقيقية راجعتها وتأكدت من ترخيصها، وكل وحدة فيها «✋ وش أسوي؟» بالخطوات.</li>
     <li><b>📰 الأخبار:</b> أخبار للاطلاع بس، مو فرص مؤكدة. إذا شد انتباهك خبر، أرسليه لي وأقيّمه لك.</li></ol></div>
+  <h2>🏢 فرص التطبيقات العقارية <span class="sub" id="appweek" style="color:var(--muted);font-weight:400"></span></h2>
+  <div id="apps"></div>
   <h2>⭐ أفضل فرص الأسبوع <span class="sub" id="week" style="color:var(--muted);font-weight:400"></span></h2>
   <div id="picks"></div>
   <h2>📰 آخر الأخبار (للاطلاع)</h2>
@@ -284,10 +331,66 @@ fetch('news.json?t=' + Date.now()).then(r => r.json()).then(n => { NEWS = n.item
   $('fs-dn').onclick = () => { i = Math.max(i - 1, 0); apply(); };
   apply();
 })();
+
+// ===== الذهب والفضة =====
+const fmt = (v, d = 2) => v == null ? '—' : Number(v).toLocaleString('ar-SA', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const pc = v => v == null ? '—' : `<span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '▲' : '▼'} ${fmt(Math.abs(v), 1)}٪</span>`;
+fetch('gold.json?t=' + Date.now()).then(r => r.json()).then(g => {
+  const P = g.prices, R = g.review || {};
+  $('gprices').innerHTML = `<div class="card" style="border-color:var(--gold)">
+    <div class="top"><div><div class="small">ذهب عيار ٢٤ — سعر الجرام</div><div class="big">${fmt(P.g24)} <span style="font-size:18px">﷼</span></div></div>
+      <div style="text-align:center"><div class="small">اليوم</div><div style="font-size:18px;font-weight:700">${pc(P.gold_chg.d)}</div></div></div>
+    <div class="pgrid"><div><b>${fmt(P.g22)}</b><span>عيار ٢٢</span></div><div><b>${fmt(P.g21)}</b><span>عيار ٢١</span></div><div><b>${fmt(P.g18)}</b><span>عيار ١٨</span></div></div>
+    <div class="chg"><span>أسبوع ${pc(P.gold_chg.w)}</span><span>شهر ${pc(P.gold_chg.m)}</span><span>سنة ${pc(P.gold_chg.y)}</span><span>الأونصة ${fmt(P.gold_oz_sar, 0)} ﷼ ($${fmt(P.gold_oz_usd, 0)})</span></div></div>
+  ${P.silver_g ? `<div class="card" style="border-color:#94a3b8">
+    <div class="top"><div><div class="small">الفضة — سعر الجرام</div><div class="big" style="font-size:28px">${fmt(P.silver_g)} <span style="font-size:16px">﷼</span></div></div>
+      <div style="text-align:center"><div class="small">اليوم</div><div style="font-size:17px;font-weight:700">${pc(P.silver_chg.d)}</div></div></div>
+    <div class="chg"><span>الكيلو ${fmt(P.silver_kg, 0)} ﷼</span><span>أسبوع ${pc(P.silver_chg.w)}</span><span>شهر ${pc(P.silver_chg.m)}</span><span>سنة ${pc(P.silver_chg.y)}</span></div>
+    <div class="read" style="border-color:#94a3b8">نسبة الذهب للفضة ${fmt(P.gold_silver_ratio, 1)}: يعني أونصة ذهب = ${fmt(P.gold_silver_ratio, 0)} أونصة فضة. كل ما كانت النسبة عالية (فوق ٨٠)، تعتبر الفضة رخيصة نسبيًا مقارنة بالذهب.</div></div>` : ''}`;
+  const O = { up: ['↗', 'var(--go)', 's-go'], down: ['↘', 'var(--stop)', 's-stop'], flat: ['→', 'var(--wait)', 's-wait'] }[g.outlook];
+  $('goutlook').innerHTML = `<div class="card gauge ${O[2]}" style="border-color:${O[1]}">
+    <div class="small">اتجاه الذهب للفترة الجاية (أسابيع إلى شهور)</div>
+    <div class="arrow" style="color:${O[1]}">${O[0]}</div><div class="lbl" style="color:${O[1]}">${esc(g.outlook_text)}</div>
+    <div class="cnt">🟢 ${g.support} عوامل تدعمه · 🔴 ${g.pressure} عوامل تضغط عليه</div></div>`;
+  $('greview').innerHTML = (R.summary || R.meaning) ? `<div class="card" style="border-color:var(--navy)">
+    ${R.summary ? `<p style="margin:0 0 6px;font-size:14px;line-height:1.8"><b style="color:var(--navy)">📝 خلاصة الأسبوع${R.week ? ' (' + esc(R.week) + ')' : ''}:</b> ${esc(R.summary)}</p>` : ''}
+    ${R.meaning ? `<div class="todo"><b class="t">✋ وش يعني لي؟</b>${esc(R.meaning)}</div>` : ''}</div>`
+    : '<div class="empty">خلاصة الأسبوع وتوقعات البنوك تنزل كل أحد.</div>';
+  const col = sc => sc > 0 ? 'var(--go)' : sc < 0 ? 'var(--stop)' : '#9ca3af';
+  $('gfactors').innerHTML = g.factors.map(f => `<div class="card" style="border-color:${col(f.score)}"><div class="fac">
+    <span class="d" style="background:${col(f.score)}"></span><div><b>${esc(f.name)}</b>${f.weekly ? '<span class="wk">مراجعة أسبوعية</span>' : ''}
+    <div class="v">${esc(f.value || '')}</div><p>${esc(f.text)}</p><div class="small">المصدر: ${esc(f.source || '')}</div></div></div></div>`).join('');
+  const banks = R.banks || [];
+  $('gbanks').innerHTML = banks.length ? `<table class="banks"><tr><th>الجهة</th><th>السعر المتوقع للأونصة</th><th>جرام ٢٤ بالريال</th><th>المدة</th></tr>
+    ${banks.map(b => `<tr><td>${b.link ? `<a href="${esc(b.link)}" target="_blank" rel="noopener">${esc(b.bank)}</a>` : esc(b.bank)}<div class="small">${esc(b.date || '')}</div></td>
+      <td>$${fmt(b.target_usd, 0)}</td><td><b>${fmt(b.target_usd * 3.75 / 31.1035)}</b> ﷼<div class="small">${pc((b.target_usd / P.gold_oz_usd - 1) * 100)} من الحين</div></td><td>${esc(b.horizon || '')}</td></tr>`).join('')}</table>`
+    : '<div class="empty">التوقعات تنزل مع مراجعة الأحد.</div>';
+  $('gnote').innerHTML = `آخر تحديث للأسعار: ${esc(g.updated)} بتوقيت الرياض (سعر إغلاق ${esc(P.date)}). الأسعار عالمية بدون مصنعية أو ضريبة، وسعر المحلات أعلى.<br>المصادر: Yahoo Finance، مكتب إحصاءات العمل الأمريكي، والمراجعة الأسبوعية من تقارير البنوك ومجلس الذهب العالمي ورويترز. قراءة للعوامل، مو توقع مضمون ولا توصية.`;
+}).catch(() => { $('gprices').innerHTML = '<div class="empty">بيانات الذهب تنزل الساعة ٧ الصبح.</div>'; });
+
+// ===== التطبيقات العقارية =====
+const stCls2 = { 'متاح الحين': 'w-now', 'متاحة الحين': 'w-now', 'قريبًا': 'w-soon', 'مكتمل': 'w-past', 'انتهى': 'w-past', 'انتهت': 'w-past' };
+fetch('apps.json?t=' + Date.now()).then(r => r.json()).then(a => {
+  $('appweek').textContent = a.week || '';
+  const apps = a.apps || [];
+  $('apps').innerHTML = apps.length ? apps.map(ap => `<div class="card app c-re pick">
+    <div class="top"><h3>${esc(ap.name)}</h3><span class="pill">${esc(ap.license_short || 'مرخص')}</span></div>
+    ${ap.features ? `<p class="small" style="margin:6px 0 0;line-height:1.7"><b style="color:var(--navy)">ميزات التطبيق:</b> ${esc(ap.features)}</p>` : ''}
+    ${(ap.offers || []).length ? ap.offers.map(o => `<div class="offer">
+      <div class="top"><h4>${esc(o.title)}</h4>${o.status ? `<span class="when ${stCls2[o.status] || 'w-soon'}">${esc(o.status)}</span>` : ''}</div>
+      <div class="small">${esc([o.location, o.type].filter(Boolean).join(' · '))}</div>
+      <div class="ogrid"><div><b>${esc(o.target_return || '—')}</b><span>العائد المستهدف</span></div><div><b>${esc(o.duration || '—')}</b><span>المدة</span></div><div><b>${esc(o.min || '—')}</b><span>الحد الأدنى</span></div></div>
+      ${o.why ? `<p style="margin:4px 0;font-size:13.5px;line-height:1.7"><b style="color:var(--go)">ليش فرصة:</b> ${esc(o.why)}</p>` : ''}
+      ${o.risks ? `<p style="margin:4px 0;font-size:13.5px;line-height:1.7"><b style="color:var(--stop)">المخاطر:</b> ${esc(o.risks)}</p>` : ''}
+      ${o.link ? `<div class="meta"><span>${esc(o.date || '')}</span><a href="${esc(o.link)}" target="_blank" rel="noopener">التفاصيل ↗</a></div>` : ''}</div>`).join('')
+      : '<div class="empty">ما فيه طروحات جديدة معلنة هالأسبوع.</div>'}
+    <div class="small" style="margin-top:8px"><b>الترخيص:</b> ${esc(ap.license || '—')}${ap.link ? ` · <a href="${esc(ap.link)}" target="_blank" rel="noopener">موقع التطبيق ↗</a>` : ''}</div></div>`).join('')
+    : '<div class="empty">أول قائمة تنزل يوم الأحد الجاي. وإذا جاك طرح في أي تطبيق، أرسلي صورته لكلود يقيّمه ويضيفه هنا.</div>';
+}).catch(() => {});
+
 function showTab() {
-  const out = location.hash === '#out';
-  $('p-out').hidden = !out; $('p-stocks').hidden = out;
-  $('t-out').classList.toggle('on', out); $('t-stocks').classList.toggle('on', !out);
+  const t = ({ '#out': 'out', '#gold': 'gold' })[location.hash] || 'stocks';
+  ['stocks', 'gold', 'out'].forEach(k => { $('p-' + k).hidden = k !== t; $('t-' + k).classList.toggle('on', k === t); });
 }
 addEventListener('hashchange', showTab); showTab();
 </script>
