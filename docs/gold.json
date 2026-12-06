@@ -1,0 +1,56 @@
+{
+ "updated": "2026-12-06 10:56",
+ "prices": {
+  "gold_oz_usd": 3783.3,
+  "gold_oz_sar": 14187,
+  "g24": 456.13,
+  "g22": 418.12,
+  "g21": 399.12,
+  "g18": 342.1,
+  "gold_chg": {
+   "d": 0.33,
+   "w": 3.95,
+   "m": -7.11,
+   "y": -10.83
+  },
+  "date": "2026-12-04",
+  "silver_oz_usd": 46.12,
+  "silver_g": 5.56,
+  "silver_kg": 5561,
+  "silver_chg": {
+   "d": 0.43,
+   "w": 6.85,
+   "m": -11.51,
+   "y": -21.05
+  },
+  "gold_silver_ratio": 82.0
+ },
+ "factors": [
+  {
+   "name": "الدولار الأمريكي",
+   "score": -1,
+   "value": "104.9 (+3.3٪ خلال شهر)",
+   "text": "الدولار يقوى، وهذا عادةً يضغط على الذهب.",
+   "source": "Yahoo Finance"
+  },
+  {
+   "name": "اتجاه سعر الذهب (فني)",
+   "score": -1,
+   "value": "السعر تحت متوسط ٥٠ يوم وتحت متوسط ٢٠٠ يوم",
+   "text": "الاتجاه العام هابط.",
+   "source": "Yahoo Finance"
+  }
+ ],
+ "score": -2,
+ "outlook": "down",
+ "outlook_text": "يميل للنزول",
+ "support": 0,
+ "pressure": 2,
+ "review": {
+  "week": "",
+  "summary": "",
+  "meaning": "",
+  "banks": [],
+  "factors": []
+ }
+}
