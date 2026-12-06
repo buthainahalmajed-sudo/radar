@@ -32,7 +32,14 @@ def bls(series):
     url = f'https://api.bls.gov/publicAPI/v1/timeseries/data/{series}?startyear={y - 2}&endyear={y}'
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 radar'})
     d = json.loads(urllib.request.urlopen(req, timeout=40).read())
-    rows = [(f"{r['year']}-{r['period'][1:]}", float(r['value'])) for r in d['Results']['series'][0]['data'] if r['period'].startswith('M') and r['period'] != 'M13']
+    rows = []
+    for r in d['Results']['series'][0]['data']:
+        if not r['period'].startswith('M') or r['period'] == 'M13':
+            continue
+        try:
+            rows.append((f"{r['year']}-{r['period'][1:]}", float(r['value'])))
+        except ValueError:
+            pass  # شهر بدون بيانات
     return sorted(rows)
 
 
@@ -99,7 +106,11 @@ def main():
         print('UNRATE', e)
     # ٥) التضخم
     try:
-        c = bls('CUUR0000SA0'); yoy = (c[-1][1] / c[-13][1] - 1) * 100; yoy_prev = (c[-4][1] / c[-16][1] - 1) * 100
+        c = bls('CUUR0000SA0'); cm = dict(c)
+        def yoy_at(k):
+            y_, m_ = k.split('-'); return (cm[k] / cm[f'{int(y_) - 1}-{m_}'] - 1) * 100
+        keys = [k for k, _ in c if f"{int(k[:4]) - 1}-{k[5:]}" in cm]
+        yoy, yoy_prev = yoy_at(keys[-1]), yoy_at(keys[-4])
         sc = 1 if yoy > yoy_prev + 0.2 else (-1 if yoy < yoy_prev - 0.2 else 0)
         factors.append(factor('التضخم في أمريكا', sc, f'{yoy:.1f}٪ سنويًا ({c[-1][0][:7]})، قبل ٣ شهور {yoy_prev:.1f}٪',
             {1: 'التضخم يرتفع، والناس تلجأ للذهب لحماية قيمة فلوسها.', -1: 'التضخم ينزل، فالطلب على الذهب كحماية يخف شوي.', 0: 'التضخم مستقر، تأثيره محايد.'}[sc], 'مكتب إحصاءات العمل الأمريكي (BLS)'))
