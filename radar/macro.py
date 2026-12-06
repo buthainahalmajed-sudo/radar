@@ -1,6 +1,6 @@
 """الذهب والفضة: أسعار بالريال + العوامل المؤثرة + اتجاه عام (يتحدث مرتين يوميًا).
 
-البيانات: Yahoo (الذهب والفضة والدولار والسندات) + بيانات الاحتياطي الفيدرالي الرسمية FRED (البطالة، التضخم، الفائدة، العائد الحقيقي).
+البيانات: Yahoo (الذهب والفضة والدولار والسندات والفائدة القصيرة) + مكتب إحصاءات العمل الأمريكي BLS (البطالة والتضخم).
 مراجعة كلود الأسبوعية (توقعات البنوك، شراء البنوك المركزية، الجيوسياسة) في docs/gold_review.json.
 """
 import csv, io, json, datetime as dt, urllib.request
@@ -26,6 +26,16 @@ def yahoo(tickers):
     return out
 
 
+def bls(series):
+    """بيانات مكتب إحصاءات العمل الأمريكي (رسمية ومجانية): ترجع [(YYYY-MM, قيمة)] من الأقدم للأحدث."""
+    y = dt.date.today().year
+    url = f'https://api.bls.gov/publicAPI/v1/timeseries/data/{series}?startyear={y - 2}&endyear={y}'
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 radar'})
+    d = json.loads(urllib.request.urlopen(req, timeout=40).read())
+    rows = [(f"{r['year']}-{r['period'][1:]}", float(r['value'])) for r in d['Results']['series'][0]['data'] if r['period'].startswith('M') and r['period'] != 'M13']
+    return sorted(rows)
+
+
 def fred(series):
     url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}'
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 radar'})
@@ -43,7 +53,7 @@ def factor(name, score, value, text, src):
 
 
 def main():
-    y = yahoo(['GC=F', 'SI=F', 'DX-Y.NYB', '^TNX'])
+    y = yahoo(['GC=F', 'SI=F', 'DX-Y.NYB', '^TNX', '^IRX'])
     g, s = y['GC=F'], y.get('SI=F')
     gold_oz = float(g.iloc[-1])
     g24 = gold_oz * SAR / OZ
@@ -67,36 +77,32 @@ def main():
         sc = 1 if c < -0.5 else (-1 if c > 0.5 else 0)
         factors.append(factor('الدولار الأمريكي', sc, f'{float(d.iloc[-1]):.1f} ({c:+.1f}٪ خلال شهر)',
             {1: 'الدولار يضعف، والذهب غالبًا يرتفع لما يضعف الدولار.', -1: 'الدولار يقوى، وهذا عادةً يضغط على الذهب.', 0: 'الدولار مستقر تقريبًا، تأثيره محايد.'}[sc], 'Yahoo Finance'))
-    # ٢) العائد الحقيقي (أهم عامل تاريخيًا)
-    try:
-        r = fred('DFII10'); now, prev = r[-1][1], r[-22][1]
+    # ٢) عائد السندات الأمريكية ١٠ سنوات
+    if '^TNX' in y:
+        t = y['^TNX']; now, prev = float(t.iloc[-1]), float(t.iloc[-22])
         sc = 1 if now - prev < -0.1 else (-1 if now - prev > 0.1 else 0)
-        factors.append(factor('العائد الحقيقي على السندات الأمريكية', sc, f'{now:.2f}٪ (قبل شهر {prev:.2f}٪)',
-            {1: 'العائد الحقيقي ينزل، فالاحتفاظ بالذهب (اللي ما يعطي فائدة) يصير أجدى.', -1: 'العائد الحقيقي يرتفع، فالسندات تصير منافس أقوى للذهب.', 0: 'العائد الحقيقي مستقر، تأثيره محايد.'}[sc], 'الاحتياطي الفيدرالي (FRED)'))
-    except Exception as e:
-        print('DFII10', e)
-    # ٣) الفائدة الأمريكية
-    try:
-        f = fred('DFF'); now, prev = f[-1][1], f[-66][1]
-        sc = 1 if now < prev - 0.1 else (-1 if now > prev + 0.1 else 0)
-        factors.append(factor('فائدة الفيدرالي', sc, f'{now:.2f}٪ (قبل ٣ شهور {prev:.2f}٪)',
-            {1: 'الفيدرالي خفّض الفائدة، وخفض الفائدة يدعم الذهب.', -1: 'الفيدرالي رفع الفائدة، وهذا يضغط على الذهب.', 0: 'الفائدة ثابتة. السوق يراقب الاجتماع الجاي (التفاصيل في مراجعة الأسبوع).'}[sc], 'الاحتياطي الفيدرالي (FRED)'))
-    except Exception as e:
-        print('DFF', e)
+        factors.append(factor('عائد السندات الأمريكية (١٠ سنوات)', sc, f'{now:.2f}٪ (قبل شهر {prev:.2f}٪)',
+            {1: 'عوائد السندات تنزل، فالاحتفاظ بالذهب (اللي ما يعطي فائدة) يصير أجدى.', -1: 'عوائد السندات ترتفع، فتصير منافس أقوى للذهب.', 0: 'عوائد السندات مستقرة، تأثيرها محايد.'}[sc], 'Yahoo Finance'))
+    # ٣) الفائدة الأمريكية (عائد أذونات ٣ شهور يتبع فائدة الفيدرالي وتوقعاتها)
+    if '^IRX' in y:
+        f = y['^IRX']; now, prev = float(f.iloc[-1]), float(f.iloc[-66])
+        sc = 1 if now < prev - 0.15 else (-1 if now > prev + 0.15 else 0)
+        factors.append(factor('الفائدة الأمريكية وتوقعات الفيدرالي', sc, f'{now:.2f}٪ (قبل ٣ شهور {prev:.2f}٪)',
+            {1: 'الفائدة القصيرة تنزل، يعني السوق يتوقع خفض من الفيدرالي، وهذا يدعم الذهب.', -1: 'الفائدة القصيرة ترتفع، يعني تشديد، وهذا يضغط على الذهب.', 0: 'الفائدة ثابتة تقريبًا. تفاصيل اجتماع الفيدرالي الجاي في مراجعة الأسبوع.'}[sc], 'Yahoo Finance (أذونات الخزانة ٣ شهور)'))
     # ٤) البطالة
     try:
-        u = fred('UNRATE'); now, prev = u[-1][1], u[-4][1]
+        u = bls('LNS14000000'); now, prev = u[-1][1], u[-4][1]
         sc = 1 if now > prev + 0.1 else (-1 if now < prev - 0.1 else 0)
         factors.append(factor('البطالة في أمريكا', sc, f'{now:.1f}٪ ({u[-1][0][:7]})، قبل ٣ شهور {prev:.1f}٪',
-            {1: 'البطالة ترتفع، وهذا يرجّح إن الفيدرالي يخفض الفائدة، فيدعم الذهب.', -1: 'البطالة تنزل والاقتصاد قوي، فاحتمال خفض الفائدة يقل.', 0: 'البطالة مستقرة، تأثيرها محايد.'}[sc], 'مكتب إحصاءات العمل عبر FRED'))
+            {1: 'البطالة ترتفع، وهذا يرجّح إن الفيدرالي يخفض الفائدة، فيدعم الذهب.', -1: 'البطالة تنزل والاقتصاد قوي، فاحتمال خفض الفائدة يقل.', 0: 'البطالة مستقرة، تأثيرها محايد.'}[sc], 'مكتب إحصاءات العمل الأمريكي (BLS)'))
     except Exception as e:
         print('UNRATE', e)
     # ٥) التضخم
     try:
-        c = fred('CPIAUCSL'); yoy = (c[-1][1] / c[-13][1] - 1) * 100; yoy_prev = (c[-4][1] / c[-16][1] - 1) * 100
+        c = bls('CUUR0000SA0'); yoy = (c[-1][1] / c[-13][1] - 1) * 100; yoy_prev = (c[-4][1] / c[-16][1] - 1) * 100
         sc = 1 if yoy > yoy_prev + 0.2 else (-1 if yoy < yoy_prev - 0.2 else 0)
         factors.append(factor('التضخم في أمريكا', sc, f'{yoy:.1f}٪ سنويًا ({c[-1][0][:7]})، قبل ٣ شهور {yoy_prev:.1f}٪',
-            {1: 'التضخم يرتفع، والناس تلجأ للذهب لحماية قيمة فلوسها.', -1: 'التضخم ينزل، فالطلب على الذهب كحماية يخف شوي.', 0: 'التضخم مستقر، تأثيره محايد.'}[sc], 'مكتب إحصاءات العمل عبر FRED'))
+            {1: 'التضخم يرتفع، والناس تلجأ للذهب لحماية قيمة فلوسها.', -1: 'التضخم ينزل، فالطلب على الذهب كحماية يخف شوي.', 0: 'التضخم مستقر، تأثيره محايد.'}[sc], 'مكتب إحصاءات العمل الأمريكي (BLS)'))
     except Exception as e:
         print('CPI', e)
     # ٦) اتجاه السعر نفسه
