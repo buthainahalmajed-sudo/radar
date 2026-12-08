@@ -117,12 +117,51 @@ def fetch(codes):
 
 
 def parse_holdings(s):
-    """HOLDINGS سر في GitHub بالشكل: 2222:28.5:26.9:32,1120 (الرمز:الدخول:الوقف:الهدف)."""
+    """HOLDINGS سر في GitHub بالشكل: 2222:28.5:26.9:32,1120 (الرمز:التكلفة:الوقف:الهدف — الوقف والهدف اختياريين)."""
     res = {}
     for part in filter(None, (s or '').replace(' ', '').split(',')):
         f = part.split(':') + [''] * 3
         res[f[0]] = {k: (float(x) if x else None) for k, x in zip(['entry', 'stop', 'target'], f[1:4])}
     return res
+
+
+def holding_levels(df, h):
+    """مستويات سهمك: الوقف والهدف اللي حطيتيها، وإذا فاضية نحسبها من الشارت (من بيانات أمس عشان ما تتغير خلال اليوم)."""
+    d = df.dropna(subset=['Close'])
+    prev = d.iloc[:-1] if len(d) > 30 else d
+    a = float(atr(prev).iloc[-1]); c = float(prev['Close'].iloc[-1])
+    stop = h['stop'] or round(max(float(prev['Low'].tail(20).min()), c - RULES['atr_stop'] * a), 2)
+    target = h['target'] or round(float(prev['High'].tail(20).max()), 2)
+    sma50 = float(prev['Close'].tail(50).mean())
+    return stop, target, sma50, h['stop'] is None
+
+
+def holding_check(holdings, data, today, alerts, report=False, alert=True):
+    """أسهمك (سرية، ما تنعرض في الصفحة): تنبيه تيليجرام عند الوقف والمقاومة وسعر تكلفتك، وملخص أسبوعي."""
+    rows = []
+    for c, h in holdings.items():
+        df = data.get(c)
+        if df is None or len(df.dropna(subset=['Close'])) < 25: continue
+        p = float(df.dropna(subset=['Close'])['Close'].iloc[-1])
+        stop, target, sma50, auto = holding_levels(df, h)
+        cost = h['entry']
+        rows.append((c, p, cost, stop, target, sma50))
+        if not alert: continue
+        checks = [('stop', p <= stop, f"🛑 سهمك {c}: السعر {p:.2f} ﷼ نزل تحت {'دعم الشارت' if auto else 'الوقف'} ({stop}). راجعي خطتك فيه."),
+                  ('target', p > target, f"📈 سهمك {c}: السعر {p:.2f} ﷼ اخترق {'أعلى سعر في ٢٠ يوم' if not h['target'] else 'الهدف'} ({target}).")]
+        if cost: checks.append(('cost', p >= cost, f"⚖️ سهمك {c}: السعر {p:.2f} ﷼ رجع لسعر تكلفتك ({cost})."))
+        for kind, hit, msg in checks:
+            k = hashlib.sha1(f'{c}:{kind}:{today}'.encode()).hexdigest()[:12] + ':' + today  # مشفّر عشان أسهمك ما تبان
+            if hit and k not in alerts:
+                alerts[k] = True; telegram(msg)
+    if report and rows:
+        rows.sort(key=lambda r: (r[1] / r[2] - 1) if r[2] else 0)
+        lines = [f"💼 ملخص أسهمك ({today})", 'السهم | السعر | عن تكلفتك | فوق متوسط ٥٠؟ | دعم الشارت']
+        for c, p, cost, stop, target, sma50 in rows:
+            pct = f"{(p / cost - 1) * 100:+.1f}٪" if cost else '-'
+            lines.append(f"{c} | {p:.2f} | {pct} | {'✅' if p > sma50 else '⬇️'} | {stop}")
+        lines.append('⬇️ = تحت متوسط ٥٠ يوم (اتجاه ضعيف). هذي متابعة بالأرقام، مو توصية.')
+        telegram('\n'.join(lines)); print('\n'.join(lines))
 
 
 def telegram(msg):
@@ -174,7 +213,8 @@ def main(mode):
         for s in signals[:5]:
             lines.append(f"• {s['type']} {s['code']}: دخول {s['entry']} | وقف {s['stop']} | هدف {s['target']}")
         lines.append('(رسالة تجربة. التشغيل الحقيقي يبدأ وقت التداول)')
-        telegram('\n'.join(lines)); print('\n'.join(lines)); return
+        telegram('\n'.join(lines)); print('\n'.join(lines))
+        holding_check(holdings, data, today, {}, report=True, alert=False); return
 
     old = {(s['code'], s['date']): s for s in state['signals']}
     kept = [s for s in state['signals'] if s['date'] != today]  # إشارات الأيام السابقة
@@ -208,18 +248,8 @@ def main(mode):
         elif p <= s['stop']:
             s['status'] = 'ضرب الوقف'; telegram(f"🛑 ضرب الوقف: {s['code']} عند {p:.2f} ﷼")
 
-    # أسهمك (سرية، ما تنعرض في الصفحة): تنبيه بالوقف والهدف بس
     alerts = state.get('holding_alerts', {})
-    for c, hdg in holdings.items():
-        p = prices.get(c)
-        if p is None and c in data and len(data[c].dropna(subset=['Close'])):
-            p = float(data[c].dropna(subset=['Close'])['Close'].iloc[-1])
-        if p is None: continue
-        for kind, lvl, cond, icon in (('stop', hdg['stop'], lambda: p <= hdg['stop'], '🛑'), ('target', hdg['target'], lambda: p >= hdg['target'], '🎯')):
-            k = hashlib.sha1(f'{c}:{kind}:{today}'.encode()).hexdigest()[:12] + ':' + today  # مشفّر عشان أسهمك ما تبان
-            if lvl and cond() and k not in alerts:
-                alerts[k] = True
-                telegram(f"{icon} سهمك {c}: السعر {p:.2f} ﷼ وصل {'الوقف' if kind == 'stop' else 'الهدف'} ({lvl})")
+    holding_check(holdings, data, today, alerts, report=(mode == 'close' and t.weekday() == 3))
 
     state = {
         'updated': t.strftime('%Y-%m-%d %H:%M'), 'mode': mode, 'rules': RULES,
