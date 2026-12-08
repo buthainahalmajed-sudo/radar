@@ -125,6 +125,15 @@ def parse_holdings(s):
     return res
 
 
+# قواعد البيع لأسهمك (تقدرين تغيرين النسب من سر HOLD_RULES بالشكل take=10,trail=7)
+HOLD_RULES = {'take': 10.0, 'trail': 7.0}
+for _kv in os.environ.get('HOLD_RULES', '').split(','):
+    if '=' in _kv:
+        _k, _v = _kv.split('=', 1)
+        try: HOLD_RULES[_k.strip()] = float(_v)
+        except ValueError: pass
+
+
 def holding_levels(df, h):
     """مستويات سهمك: الوقف والهدف اللي حطيتيها، وإذا فاضية نحسبها من الشارت (من بيانات أمس عشان ما تتغير خلال اليوم)."""
     d = df.dropna(subset=['Close'])
@@ -149,7 +158,22 @@ def holding_check(holdings, data, today, alerts, report=False, alert=True):
         if not alert: continue
         checks = [('stop', p <= stop, f"🛑 سهمك {c}: السعر {p:.2f} ﷼ نزل تحت {'دعم الشارت' if auto else 'الوقف'} ({stop}). راجعي خطتك فيه."),
                   ('target', p > target, f"📈 سهمك {c}: السعر {p:.2f} ﷼ اخترق {'أعلى سعر في ٢٠ يوم' if not h['target'] else 'الهدف'} ({target}).")]
-        if cost: checks.append(('cost', p >= cost, f"⚖️ سهمك {c}: السعر {p:.2f} ﷼ رجع لسعر تكلفتك ({cost})."))
+        if cost:
+            d = df.dropna(subset=['Close']); cl = d['Close']
+            hi20 = float(d['High'].tail(20).max()); prev_c = float(cl.iloc[-2]); prev_s50 = float(cl.iloc[-51:-1].mean())
+            gain = (p / cost - 1) * 100
+            checks += [
+                # ٣) بيع جزئي عند سعر التكلفة
+                ('cost', cost <= p < cost * 1.02, f"⚖️ سهمك {c}: السعر {p:.2f} ﷼ رجع لسعر تكلفتك ({cost}). قاعدتك: ممكن تبيعين جزء وتخلين الباقي يكمل."),
+                # ٢) هدف الربح
+                ('take', gain >= HOLD_RULES['take'], f"🎯 سهمك {c}: رابح +{gain:.1f}٪ (السعر {p:.2f} ﷼). وصل هدف الربح +{HOLD_RULES['take']:g}٪."),
+                # ١) وقف متحرك: كان رابح ونزل من أعلى سعر
+                ('trail', p > cost and hi20 >= cost * 1.03 and p <= hi20 * (1 - HOLD_RULES['trail'] / 100),
+                 f"🛡️ سهمك {c}: نزل {(1 - p / hi20) * 100:.1f}٪ من أعلى سعر ({hi20:.2f}) وهو للحين رابح +{gain:.1f}٪. قاعدتك: احمي ربحك."),
+                # ٤) ضعف الاتجاه وهو رابح
+                ('trend', p > cost and p < sma50 and prev_c >= prev_s50,
+                 f"⬇️ سهمك {c}: رابح +{gain:.1f}٪ لكنه نزل تحت متوسط ٥٠ يوم ({sma50:.2f}). الاتجاه بدأ يضعف."),
+            ]
         for kind, hit, msg in checks:
             k = hashlib.sha1(f'{c}:{kind}:{today}'.encode()).hexdigest()[:12] + ':' + today  # مشفّر عشان أسهمك ما تبان
             if hit and k not in alerts:

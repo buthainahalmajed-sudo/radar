@@ -36,6 +36,7 @@ jobs:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT: ${{ secrets.TG_CHAT }}
           HOLDINGS: ${{ secrets.HOLDINGS }}
+          HOLD_RULES: ${{ secrets.HOLD_RULES }}
         run: |
           MODE="${{ github.event.inputs.mode }}"
           if [ -z "$MODE" ]; then
