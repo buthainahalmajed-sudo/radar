@@ -19,7 +19,8 @@
   header h1 { margin:0; font-size:20px; }
   .sub { font-size:12px; opacity:.85; margin-top:2px; }
   nav { display:flex; gap:4px; margin-top:12px; }
-  nav a { flex:1; text-align:center; color:#fff; text-decoration:none; padding:9px 0; font-size:13px; border-radius:10px 10px 0 0; opacity:.75; }
+  nav { overflow-x:auto; scrollbar-width:none; } nav::-webkit-scrollbar { display:none; }
+  nav a { flex:1 0 auto; white-space:nowrap; text-align:center; color:#fff; text-decoration:none; padding:9px 8px; font-size:12.5px; border-radius:10px 10px 0 0; opacity:.75; }
   nav a.on { background:var(--bg); color:var(--navy); font-weight:700; opacity:1; }
   main { max-width:760px; margin:0 auto; padding:10px 12px 40px; }
   .summary { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:4px 0 10px; }
@@ -117,6 +118,20 @@
   details.help.fold { background:#fff; padding:0; } details.help.fold summary { padding:10px 14px; }
   .small { font-size:12px; color:var(--muted); }
   [hidden] { display:none !important; }
+  .mk { background:#fff; border-radius:14px; padding:12px 14px; margin:10px 0; box-shadow:0 1px 3px rgba(0,0,0,.06); border-inline-start:5px solid var(--tc,#9ca3af); }
+  .mk .hd2 { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .mk .nm { font-weight:800; color:var(--navy); font-size:16px; } .mk .cd { color:var(--muted); font-size:12px; }
+  .mk .px { font-size:20px; font-weight:800; text-align:left; } .mk .px small { display:block; font-size:12.5px; font-weight:700; }
+  .up { color:var(--go); } .dn { color:var(--stop); } .fl { color:var(--muted); }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 4px; } .chips span { font-size:12px; background:#f3f4f6; border-radius:10px; padding:2px 8px; }
+  .tr { font-size:12px; font-weight:700; padding:3px 10px; border-radius:12px; color:#fff; background:var(--tc); white-space:nowrap; }
+  .rng { position:relative; height:10px; border-radius:6px; background:linear-gradient(to left,#fecaca,#e5e7eb 50%,#bbf7d0); margin:14px 4px 4px; }
+  .rng i { position:absolute; top:-5px; width:18px; height:18px; border-radius:50%; background:var(--navy); border:3px solid #fff; box-shadow:0 0 0 1px var(--navy); transform:translateX(50%); }
+  .rng-l { display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); } .rng-l b { color:#111; }
+  .say { font-size:13.5px; line-height:1.7; margin-top:6px; }
+  .tot { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; } .tot div { background:#fff; border-radius:12px; padding:10px 6px; text-align:center; font-size:12px; color:var(--muted); box-shadow:0 1px 3px rgba(0,0,0,.06); } .tot b { display:block; font-size:16px; color:#111; margin-bottom:2px; }
+  textarea.hold { width:100%; min-height:90px; font:13px monospace; direction:ltr; border:1px solid #d1d5db; border-radius:10px; padding:8px; box-sizing:border-box; }
+  .btn { background:var(--navy); color:#fff; border:0; border-radius:10px; padding:9px 16px; font:inherit; font-weight:700; cursor:pointer; } .btn.lt { background:#e5e7eb; color:var(--navy); }
 </style>
 </head>
 <body>
@@ -124,7 +139,7 @@
   <div class="hd"><div><h1>📡 رادار بثينة للفرص</h1><div class="sub" id="updated">جاري التحميل…</div>
     <div class="fs"><span>حجم الخط</span><button id="fs-dn" aria-label="تصغير الخط">أ−</button><button id="fs-up" aria-label="تكبير الخط">أ+</button></div></div>
     <img src="logo.png" alt="ماراثون أول ١٠٠ ألف ريال" class="logo"></div>
-  <nav><a href="#stocks" id="t-stocks" class="on">📈 الأسهم</a><a href="#gold" id="t-gold">🥇 الذهب والفضة</a><a href="#out" id="t-out">🧭 فرص أخرى</a></nav>
+  <nav><a href="#stocks" id="t-stocks" class="on">📈 فرص الأسهم</a><a href="#leaders" id="t-leaders">🏛️ القيادية</a><a href="#mine" id="t-mine">💼 أسهمي</a><a href="#gold" id="t-gold">🥇 الذهب</a><a href="#out" id="t-out">🧭 فرص أخرى</a></nav>
 </header>
 
 <main id="p-stocks">
@@ -178,6 +193,30 @@
   <h2>🏦 توقعات بيوت المال الكبرى</h2>
   <div id="gbanks"></div>
   <details class="fold fq" style="margin-top:16px"><summary><span class="ic">؟</span>المصادر وملاحظات</summary><div class="fb note" id="gnote" style="margin:0"></div></details>
+</main>
+
+<main id="p-leaders" hidden>
+  <details class="help fold fq"><summary><span class="ic">؟</span>وش في هالصفحة؟</summary><div class="fb">
+    متابعة أكبر شركات السوق، اللي تحرك المؤشر. كل سهم فيه:
+    <ul><li><b>التغير</b>: اليوم، وآخر أسبوع، وآخر شهر.</li>
+    <li><b>الاتجاه</b>: <b style="color:var(--go)">صاعد</b> = السعر فوق متوسط ٥٠ يوم وفوق متوسط ٢٠٠ يوم. <b style="color:var(--stop)">هابط</b> = تحتهم. <b style="color:var(--wait)">متذبذب</b> = بينهم.</li>
+    <li><b>الشريط</b>: يمين = الدعم (أقل سعر في ٢٠ يوم)، يسار = المقاومة (أعلى سعر في ٢٠ يوم)، والنقطة = السعر الحين.</li></ul>
+    هذي متابعة للفهم، مو توصية.</div></details>
+  <div id="tasi"></div>
+  <div class="summary" id="lsum" style="grid-template-columns:repeat(3,1fr)"></div>
+  <div id="leaders"></div>
+  <p class="note" id="lnote"></p>
+</main>
+
+<main id="p-mine" hidden>
+  <details class="help fold fq"><summary><span class="ic">؟</span>وش في هالصفحة؟ وهل أحد يشوف أسهمي؟</summary><div class="fb">
+    محفظتك: كل سهم وكم ربحه أو خسارته، واتجاهه، وقربه من الدعم والمقاومة، وكم يحتاج يرتفع عشان يرجع لسعر تكلفتك.<br>
+    <b>الخصوصية:</b> أسهمك تنحفظ في جوالك بس، وما تنرفع لأي مكان. إذا فتحتي الصفحة من جهاز ثاني، الصقي السطر مرة ثانية فيه.</div></details>
+  <div id="mine"></div>
+  <details class="fold fq" id="holdbox" style="margin-top:16px"><summary><span class="ic">؟</span>إضافة أو تعديل أسهمي</summary><div class="fb">
+    اكتبي كل سهم بالشكل: <b>الرمز:متوسط التكلفة:الكمية:الاسم</b> (الاسم اختياري)، وبينها فاصلة. مثال: <span dir="ltr">2222:27.50:100,1120:95.00:50</span>
+    <textarea class="hold" id="holdtxt" placeholder="2222:27.50:100,1120:95.00:50"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="holdsave">احفظي</button><button class="btn lt" id="holdclear">امسحي من الجوال</button></div></div></details>
 </main>
 
 <main id="p-out" hidden>
@@ -404,9 +443,74 @@ fetch('apps.json?t=' + Date.now()).then(r => r.json()).then(a => {
     : '<div class="empty">أول قائمة تنزل يوم الأحد الجاي. وإذا جاك طرح في أي تطبيق، أرسلي صورته لكلود يقيّمه ويضيفه هنا.</div>';
 }).catch(() => {});
 
+// ===== القيادية وأسهمي =====
+const NAMES = {'2222':'أرامكو السعودية','1120':'الراجحي','1180':'الأهلي','2010':'سابك','7010':'اس تي سي','1211':'معادن','2082':'أكوا باور','1150':'الإنماء','1010':'الرياض','1060':'البنك الأول','5110':'الكهرباء','4013':'سليمان الحبيب','7203':'علم','1050':'السعودي الفرنسي','2280':'المراعي','2020':'سابك للمغذيات'};
+const LEADERS = ['2222','1120','1180','2010','7010','1211','2082','1150','1010','1060','5110','4013','7203','1050','2280','2020'];
+const nm = c => NAMES[c] || ('سهم ' + c);
+const f2 = v => (+v).toLocaleString('en', {minimumFractionDigits:2, maximumFractionDigits:2});
+const pcx = v => v == null ? '—' : `<span dir="ltr" style="unicode-bidi:isolate" class="${v > 0 ? 'up' : v < 0 ? 'dn' : 'fl'}">${v > 0 ? '+' : ''}${(+v).toFixed(1)}٪</span>`;
+function trend(m) {
+  if (m.s200 && m.p > m.s50 && m.p > m.s200) return { t:'⬆️ صاعد', c:'var(--go)', k:'up' };
+  if (m.p < m.s50 && (!m.s200 || m.p < m.s200)) return { t:'⬇️ هابط', c:'var(--stop)', k:'dn' };
+  return { t:'↔️ متذبذب', c:'var(--wait)', k:'fl' };
+}
+function rng(m) {
+  const lo = Math.min(m.sup, m.p), hi = Math.max(m.res, m.p), x = ((m.p - lo) / ((hi - lo) || 1) * 100).toFixed(1);
+  return `<div class="rng"><i style="right:calc(${x}% - 9px)"></i></div><div class="rng-l"><span>الدعم <b>${f2(m.sup)}</b></span><span>المقاومة <b>${f2(m.res)}</b></span></div>`;
+}
+function sayOf(m, cost) {
+  const t = trend(m), out = [];
+  out.push(t.k === 'up' ? 'فوق متوسط ٥٠ و٢٠٠ يوم: الاتجاه العام صاعد.' : t.k === 'dn' ? `تحت متوسط ٥٠ يوم (${f2(m.s50)})${m.s200 ? ' و٢٠٠ يوم' : ''}: الاتجاه هابط.` : `بين المتوسطات (٥٠ يوم ${f2(m.s50)}${m.s200 ? '، ٢٠٠ يوم ' + f2(m.s200) : ''}): ما حسم اتجاهه.`);
+  if (m.p <= m.sup * 1.02) out.push(`⚠️ قريب من الدعم ${f2(m.sup)}. إذا كسره ممكن ينزل أكثر.`);
+  else if (m.p >= m.res * 0.98) out.push(`👀 قريب من المقاومة ${f2(m.res)}. إذا اخترقها بحجم تداول عالي، هذي إشارة قوة.`);
+  if (m.rsi < 30) out.push('نزل بقوة مؤخرًا (تشبع بيعي): أحيانًا يرتد، لكن مو شرط.');
+  else if (m.rsi > 70) out.push('ارتفع بقوة مؤخرًا (تشبع شرائي): ممكن يهدأ أو يصحح.');
+  if (m.vr && m.vr >= 1.8) out.push(`حجم التداول اليوم ${m.vr.toFixed(1)}× المعتاد.`);
+  if (cost && m.p < cost) out.push(`يحتاج <b>+${((cost / m.p - 1) * 100).toFixed(1)}٪</b> عشان يرجع لسعر تكلفتك (${f2(cost)}).`);
+  return out.join(' ');
+}
+function mkCard(c, m, extra = '', cost = 0) {
+  const t = trend(m);
+  return `<div class="mk" style="--tc:${t.c}"><div class="hd2"><div><div class="nm">${esc(nm(c))}</div><div class="cd">${esc(c)} · <span class="tr" style="--tc:${t.c}">${t.t}</span></div></div>
+    <div class="px">${f2(m.p)} <span style="font-size:13px">﷼</span><small>${pcx(m.d1)} اليوم</small></div></div>
+    <div class="chips"><span>أسبوع ${pcx(m.d5)}</span><span>شهر ${pcx(m.d21)}</span><span>أعلى سنة ${f2(m.hi52)}</span><span>أدنى سنة ${f2(m.lo52)}</span></div>
+    ${extra}${rng(m)}<div class="say">${sayOf(m, cost)}</div></div>`;
+}
+let MKT = null;
+function renderLeaders() {
+  if (!MKT) { $('leaders').innerHTML = '<div class="empty">البيانات تنزل مع أول تشغيل للرادار وقت التداول.</div>'; return; }
+  const S = MKT.stocks, ix = S['^TASI'];
+  $('tasi').innerHTML = ix ? `<div class="card" style="border-color:var(--navy)"><div class="hd2" style="display:flex;justify-content:space-between;align-items:center">
+    <div><b style="color:var(--navy);font-size:16px">📊 مؤشر السوق (تاسي)</b><div class="small">${trend(ix).t} · أسبوع ${pcx(ix.d5)} · شهر ${pcx(ix.d21)}</div></div>
+    <div class="px" style="font-size:20px;font-weight:800">${f2(ix.p)}<small style="display:block;font-size:12.5px">${pcx(ix.d1)} اليوم</small></div></div></div>` : '';
+  const L = LEADERS.filter(c => S[c]); const cnt = { up:0, fl:0, dn:0 };
+  L.forEach(c => cnt[trend(S[c]).k]++);
+  $('lsum').innerHTML = `<div class="sum s-go"><b>${cnt.up}</b><span>صاعد</span></div><div class="sum s-wait"><b>${cnt.fl}</b><span>متذبذب</span></div><div class="sum s-stop"><b>${cnt.dn}</b><span>هابط</span></div>`;
+  $('leaders').innerHTML = L.map(c => mkCard(c, S[c])).join('');
+  $('lnote').textContent = `آخر تحديث ${MKT.updated} بتوقيت الرياض. الأسعار متأخرة تقريبًا ١٥ دقيقة.`;
+}
+function getHold() { try { return localStorage.getItem('radar_hold') || ''; } catch (e) { return ''; } }
+function parseHold(s) { return s.split(',').map(x => x.trim()).filter(Boolean).map(x => { const [c, cost, q, n] = x.split(':').map(y => y.trim()); if (n) NAMES[c] = n; return { c, cost:+cost || 0, q:+q || 0 }; }).filter(h => h.c); }
+function renderMine() {
+  const H = parseHold(getHold()); $('holdtxt').value = getHold();
+  if (!H.length) { $('holdbox').open = true; $('mine').innerHTML = '<div class="empty">ما فيه أسهم محفوظة في هالجوال. الصقي سطر أسهمك تحت واضغطي «احفظي».</div>'; return; }
+  if (!MKT) { $('mine').innerHTML = '<div class="empty">الأسعار تنزل مع أول تشغيل للرادار وقت التداول.</div>'; return; }
+  const S = MKT.stocks; let cost = 0, val = 0, day = 0;
+  const rows = H.filter(h => S[h.c]).map(h => { const m = S[h.c], v = m.p * h.q, k = h.cost * h.q; cost += k; val += v; day += v - v / (1 + (m.d1 || 0) / 100); return { ...h, m, v, k, pl: k ? (v / k - 1) * 100 : 0 }; });
+  rows.sort((a, b) => a.pl - b.pl);
+  const pl = val - cost;
+  $('mine').innerHTML = `<div class="tot"><div><b>${f2(val)}</b>القيمة الحين ﷼</div><div><b dir="ltr" class="${pl >= 0 ? 'up' : 'dn'}">${pl >= 0 ? '+' : ''}${f2(pl)}</b>الربح/الخسارة ﷼ (${pcx(cost ? pl / cost * 100 : 0)})</div><div><b dir="ltr" class="${day >= 0 ? 'up' : 'dn'}">${day >= 0 ? '+' : ''}${f2(day)}</b>تغير اليوم ﷼</div></div>
+    ${Q('كيف أقرأ بطاقة السهم؟', 'اللون على اليمين = الاتجاه (أخضر صاعد، برتقالي متذبذب، أحمر هابط). «عن تكلفتك» = ربحك أو خسارتك في السهم. الشريط من الدعم للمقاومة. الأسهم مرتبة من الأكثر خسارة للأكثر ربح. والتنبيهات توصلك على تيليجرام إذا سهم كسر الدعم أو رجع لسعر تكلفتك.')}
+    ${rows.map(r => mkCard(r.c, r.m, `<div class="chips"><span>عن تكلفتك ${pcx(r.pl)}</span><span>${r.q ? r.q + ' سهم · ' : ''}القيمة ${f2(r.v)} ﷼</span><span>الربح/الخسارة <bdi dir="ltr">${r.v - r.k >= 0 ? '+' : ''}${f2(r.v - r.k)}</bdi> ﷼</span></div>`, r.cost)).join('')}
+    <p class="note">آخر تحديث ${MKT.updated}. متابعة بالأرقام، مو توصية بيع أو شراء.</p>`;
+}
+$('holdsave').onclick = () => { try { localStorage.setItem('radar_hold', $('holdtxt').value.trim()); } catch (e) {} $('holdbox').open = false; renderMine(); };
+$('holdclear').onclick = () => { try { localStorage.removeItem('radar_hold'); } catch (e) {} renderMine(); };
+fetch('market.json?t=' + Date.now()).then(r => r.json()).then(m => { MKT = m; renderLeaders(); renderMine(); }).catch(() => { renderLeaders(); renderMine(); });
+
 function showTab() {
-  const t = ({ '#out': 'out', '#gold': 'gold' })[location.hash] || 'stocks';
-  ['stocks', 'gold', 'out'].forEach(k => { $('p-' + k).hidden = k !== t; $('t-' + k).classList.toggle('on', k === t); });
+  const t = ({ '#out': 'out', '#gold': 'gold', '#leaders': 'leaders', '#mine': 'mine' })[location.hash] || 'stocks';
+  ['stocks', 'leaders', 'mine', 'gold', 'out'].forEach(k => { $('p-' + k).hidden = k !== t; $('t-' + k).classList.toggle('on', k === t); });
 }
 addEventListener('hashchange', showTab); showTab();
 </script>

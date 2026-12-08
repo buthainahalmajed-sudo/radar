@@ -5,6 +5,8 @@ on:
     # التداول ١٠:٠٠–١٥:٠٠ بتوقيت الرياض = ٠٧:٠٠–١٢:٠٠ UTC، من الأحد للخميس
     - cron: '*/15 7-11 * * 0-4'   # كل ١٥ دقيقة وقت التداول
     - cron: '25 12 * * 0-4'       # ٣:٢٥ العصر: تأكيد الإغلاق
+  push:
+    paths: ['radar/scan.py']
   workflow_dispatch:
     inputs:
       mode:
@@ -44,5 +46,5 @@ jobs:
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
-          git add docs/data.json || true
+          git add docs/data.json docs/market.json || true
           git diff --cached --quiet || (git commit -m "تحديث الرادار $(TZ=Asia/Riyadh date '+%Y-%m-%d %H:%M')" && git pull --rebase -q && git push)

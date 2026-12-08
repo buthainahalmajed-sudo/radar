@@ -164,6 +164,32 @@ def holding_check(holdings, data, today, alerts, report=False, alert=True):
         telegram('\n'.join(lines)); print('\n'.join(lines))
 
 
+MARKET = ROOT / 'docs' / 'market.json'
+
+
+def market_snapshot(data, t):
+    """لقطة لكل السوق (عشان صفحة القيادية وصفحة أسهمي): السعر والتغير والاتجاه والدعم والمقاومة."""
+    out = {}
+    for c, df in data.items():
+        d = df.dropna(subset=['Close'])
+        if len(d) < 25: continue
+        cl = d['Close']; p = float(cl.iloc[-1])
+        ch = lambda n: round((p / float(cl.iloc[-1 - n]) - 1) * 100, 2) if len(cl) > n else None
+        prev = d.iloc[:-1]
+        vol = d['Volume'].tail(21)
+        out[c] = {
+            'p': round(p, 2), 'd1': ch(1), 'd5': ch(5), 'd21': ch(21),
+            's50': round(float(cl.tail(50).mean()), 2), 's200': round(float(cl.tail(200).mean()), 2) if len(cl) >= 200 else None,
+            'rsi': round(float(rsi(cl).iloc[-1]), 1),
+            'sup': round(float(prev['Low'].tail(20).min()), 2), 'res': round(float(prev['High'].tail(20).max()), 2),
+            'hi52': round(float(d['High'].tail(250).max()), 2), 'lo52': round(float(d['Low'].tail(250).min()), 2),
+            'vr': round(float(vol.iloc[-1] / vol.iloc[:-1].mean()), 2) if len(vol) > 5 and vol.iloc[:-1].mean() else None,
+            'day': d.index[-1].date().isoformat(),
+        }
+    MARKET.parent.mkdir(exist_ok=True)
+    MARKET.write_text(json.dumps({'updated': t.strftime('%Y-%m-%d %H:%M'), 'stocks': out}, ensure_ascii=False, separators=(',', ':')))
+
+
 def telegram(msg):
     tok, chat = os.getenv('TG_TOKEN'), os.getenv('TG_CHAT')
     if not tok or not chat:
@@ -190,7 +216,9 @@ def main(mode):
     live = mode == 'live'
     frac = session_fraction(t) if live else 1.0
 
-    data = fetch(sorted(set(codes) | set(holdings)))
+    data = fetch(sorted(set(codes) | set(holdings)) + ['^TASI'])
+    if mode != 'test':
+        market_snapshot(data, t)
     last_dates = [df.dropna(subset=['Close']).index[-1].date().isoformat() for df in data.values() if len(df.dropna(subset=['Close']))]
     if mode == 'test':  # تجربة: نحلل آخر جلسة ونرسل ملخص بدون ما نغيّر الصفحة
         today = max(last_dates)
