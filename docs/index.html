@@ -216,7 +216,8 @@
   <details class="fold fq" id="holdbox" style="margin-top:16px"><summary><span class="ic">؟</span>إضافة أو تعديل أسهمي</summary><div class="fb">
     اكتبي كل سهم بالشكل: <b>الرمز:متوسط التكلفة:الكمية:الاسم</b> (الاسم اختياري)، وبينها فاصلة. مثال: <span dir="ltr">2222:27.50:100,1120:95.00:50</span>
     <textarea class="hold" id="holdtxt" placeholder="2222:27.50:100,1120:95.00:50"></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="holdsave">احفظي</button><button class="btn lt" id="holdclear">امسحي من الجوال</button></div></div></details>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="holdsave">احفظي</button><button class="btn lt" id="holdlink">🔗 انسخي رابط أسهمي</button><button class="btn lt" id="holdclear">امسحي من الجوال</button></div>
+    <div class="small" style="margin-top:6px">احفظي «رابط أسهمي» عندك: إذا اختفت أسهمك من أي جهاز، افتحيه وترجع كلها.</div></div></details>
 </main>
 
 <main id="p-out" hidden>
@@ -489,6 +490,22 @@ function renderLeaders() {
   $('leaders').innerHTML = L.map(c => mkCard(c, S[c])).join('');
   $('lnote').textContent = `آخر تحديث ${MKT.updated} بتوقيت الرياض. الأسعار متأخرة تقريبًا ١٥ دقيقة.`;
 }
+// رابط أسهمي: الأسهم داخل الرابط بعد # (ما توصل لأي سيرفر)، يرجعها لو انمسحت من الجوال
+function restoreHold() {
+  const m = location.hash.match(/^#mine\/h=([A-Za-z0-9_-]+)/); if (!m) return;
+  try {
+    const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+    const txt = new TextDecoder().decode(Uint8Array.from(b, ch => ch.charCodeAt(0)));
+    localStorage.setItem('radar_hold', txt);
+  } catch (e) {}
+  history.replaceState(null, '', '#mine');
+}
+function holdLink() {
+  const bytes = new TextEncoder().encode(getHold()); let b = ''; bytes.forEach(x => b += String.fromCharCode(x));
+  return location.origin + location.pathname + '#mine/h=' + btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+restoreHold(); addEventListener('hashchange', () => { if (location.hash.startsWith('#mine/h=')) { restoreHold(); renderMine(); } });
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 function getHold() { try { return localStorage.getItem('radar_hold') || ''; } catch (e) { return ''; } }
 function parseHold(s) { return s.split(',').map(x => x.trim()).filter(Boolean).map(x => { const [c, cost, q, n] = x.split(':').map(y => y.trim()); if (n) NAMES[c] = n; return { c, cost:+cost || 0, q:+q || 0 }; }).filter(h => h.c); }
 function renderMine() {
@@ -504,12 +521,13 @@ function renderMine() {
     ${rows.map(r => mkCard(r.c, r.m, `<div class="chips"><span>عن تكلفتك ${pcx(r.pl)}</span><span>${r.q ? r.q + ' سهم · ' : ''}القيمة ${f2(r.v)} ﷼</span><span>الربح/الخسارة <bdi dir="ltr">${r.v - r.k >= 0 ? '+' : ''}${f2(r.v - r.k)}</bdi> ﷼</span></div>`, r.cost)).join('')}
     <p class="note">آخر تحديث ${MKT.updated}. متابعة بالأرقام، مو توصية بيع أو شراء.</p>`;
 }
-$('holdsave').onclick = () => { try { localStorage.setItem('radar_hold', $('holdtxt').value.trim()); } catch (e) {} $('holdbox').open = false; renderMine(); };
+$('holdsave').onclick = () => { const v = $('holdtxt').value.trim(); if (v.includes('#mine/h=')) { history.replaceState(null, '', v.slice(v.indexOf('#mine/h='))); restoreHold(); $('holdbox').open = false; renderMine(); return; } try { localStorage.setItem('radar_hold', v); } catch (e) {} $('holdbox').open = false; renderMine(); };
+$('holdlink').onclick = () => { const l = holdLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { $('holdlink').textContent = '✅ انسخ'; }).catch(() => prompt('انسخي الرابط:', l)); };
 $('holdclear').onclick = () => { try { localStorage.removeItem('radar_hold'); } catch (e) {} renderMine(); };
 fetch('market.json?t=' + Date.now()).then(r => r.json()).then(m => { MKT = m; renderLeaders(); renderMine(); }).catch(() => { renderLeaders(); renderMine(); });
 
 function showTab() {
-  const t = ({ '#out': 'out', '#gold': 'gold', '#leaders': 'leaders', '#mine': 'mine' })[location.hash] || 'stocks';
+  const t = ({ '#out': 'out', '#gold': 'gold', '#leaders': 'leaders', '#mine': 'mine' })[location.hash.split('/')[0]] || 'stocks';
   ['stocks', 'leaders', 'mine', 'gold', 'out'].forEach(k => { $('p-' + k).hidden = k !== t; $('t-' + k).classList.toggle('on', k === t); });
 }
 addEventListener('hashchange', showTab); showTab();
