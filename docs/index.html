@@ -506,7 +506,12 @@ function holdLink() {
 }
 restoreHold(); addEventListener('hashchange', () => { if (location.hash.startsWith('#mine/h=')) { restoreHold(); renderMine(); } });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-function getHold() { try { return localStorage.getItem('radar_hold') || ''; } catch (e) { return ''; } }
+function getHold() {
+  let v = ''; try { v = localStorage.getItem('radar_hold') || ''; } catch (e) {}
+  const i = v.indexOf('#mine/h=');  // لو انحفظ الرابط نفسه بدل الأسهم، نفكّه
+  if (i >= 0) { const h = location.hash; history.replaceState(null, '', v.slice(i)); restoreHold(); history.replaceState(null, '', h || '#mine'); try { v = localStorage.getItem('radar_hold') || ''; } catch (e) {} }
+  return v;
+}
 function parseHold(s) { return s.split(',').map(x => x.trim()).filter(Boolean).map(x => { const [c, cost, q, n] = x.split(':').map(y => y.trim()); if (n) NAMES[c] = n; return { c, cost:+cost || 0, q:+q || 0 }; }).filter(h => h.c); }
 function renderMine() {
   const H = parseHold(getHold()); $('holdtxt').value = getHold();
