@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12 10:02",
+ "updated": "2026-12-12 22:22",
  "prices": {
   "gold_oz_usd": 3743.7,
   "gold_oz_sar": 14039,
@@ -13,17 +13,7 @@
    "m": -6.42,
    "y": -13.51
   },
-  "date": "2026-12-11",
-  "silver_oz_usd": 43.29,
-  "silver_g": 5.22,
-  "silver_kg": 5220,
-  "silver_chg": {
-   "d": -1.39,
-   "w": -5.23,
-   "m": -16.56,
-   "y": -29.45
-  },
-  "gold_silver_ratio": 86.5
+  "date": "2026-12-11"
  },
  "factors": [
   {
