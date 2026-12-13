@@ -1,1 +1,21 @@
-{"week": "", "summary": "", "meaning": "", "banks": [], "factors": []}
+{
+ "week": "7 – 13 ديسمبر 2026",
+ "updated": "2026-12-13",
+ "summary": "الذهب طلع فوق 3,800 دولار يوم الثلاثاء قبل قرار الفيدرالي، وبعدين الفيدرالي رفع الفائدة ربع نقطة (إلى 4.00–4.25٪) وألمح لرفع أكثر في 2027، فطاح الذهب أكثر من 3٪ يوم الخميس لين 3,640 دولار تقريبًا، وارتد شوي الجمعة. يعني الأسبوع خلص على خسارة بسيطة (تقريبًا 1–2٪)، والسبب الرئيسي: فائدة أعلى ودولار قوي.",
+ "meaning": "على المدى القصير الذهب تحت ضغط طول ما الفيدرالي يرفع الفائدة، فممكن يتذبذب وينزل أكثر. لكن البنوك المركزية مستمرة تشتري، وأغلب بيوت المال تتوقع سعر أعلى من الحالي بنهاية 2027. اللي يناسب المستثمرة العادية عادةً: ما تشتري كل المبلغ مرة وحدة، توزّعه على دفعات شهرية، وتخلي الذهب جزء صغير ثابت من مدخراتها للمدى الطويل. هذا شرح تعليمي، مو توصية شراء أو بيع.",
+ "banks": [
+  {"bank": "غولدمان ساكس", "target_usd": 4650, "horizon": "نهاية 2027", "date": "منتصف نوفمبر 2026 (خفّض توقعه)", "link": "https://www.investing.com/news/commodities-news/goldman-sachs-just-slashed-its-2027-gold-forecast-here-are-the-new-numbers-5027310"},
+  {"bank": "يو بي إس", "target_usd": 5000, "horizon": "نهاية 2027", "date": "21 نوفمبر 2026", "link": "https://www.investing.com/news/commodities-news/ubs-flags-further-gold-weakness-before-fed-ratecut-expectations-return-5043537"},
+  {"bank": "جي بي مورغان (الخدمات المصرفية الخاصة)", "target_usd": 4600, "horizon": "نهاية 2027", "date": "نوفمبر 2026", "link": "https://www.goldreporter.de/gold-prognosen-2027-jpmorgan-senkt-kursziel-morgan-stanley-sieht-5-250-dollar/banken/263148/"},
+  {"bank": "مورغان ستانلي", "target_usd": 5250, "horizon": "الربع الرابع 2027", "date": "نوفمبر 2026", "link": "https://www.goldreporter.de/gold-prognosen-2027-jpmorgan-senkt-kursziel-morgan-stanley-sieht-5-250-dollar/banken/263148/"},
+  {"bank": "سيتي", "target_usd": 5000, "horizon": "خلال 6–12 شهر", "date": "4 نوفمبر 2026", "link": "https://xaumeter.com/gold-price-forecast/banks"},
+  {"bank": "بنك أوف أمريكا", "target_usd": 4813, "horizon": "متوسط 2027", "date": "أكتوبر 2026", "link": "https://investinglive.com/commodities/gold-s-road-back-to-5-000-four-big-banks-bet-on-recovery-but-the-fed-sets-the-pace/"},
+  {"bank": "البنك الدولي", "target_usd": 4250, "horizon": "متوسط 2027", "date": "28 أكتوبر 2026", "link": "https://thedocs.worldbank.org/en/doc/2ac43f46629cf90c2ea5b8929a343593-0050012026/related/CMO-October-2026-Executive-Summary.pdf"}
+ ],
+ "factors": [
+  {"name": "توقعات الفيدرالي للاجتماع الجاي", "score": -1, "value": "احتمال رفع ربع نقطة في اجتماع 26–27 يناير 2027 حوالي 70–80٪", "text": "السوق يتوقع رفع فائدة ثاني، والفائدة الأعلى تخلي الذهب أقل جاذبية على المدى القصير.", "source": "CME FedWatch عبر TheStreet/Yahoo Finance (10 ديسمبر 2026)"},
+  {"name": "شراء البنوك المركزية", "score": 1, "value": "صافي شراء 40 طن في أكتوبر (بقيادة الصين وبولندا)، و321 طن في الربع الثالث", "text": "البنوك المركزية تشتري حتى والسعر نازل، وهذا يعطي الذهب أرضية تسنده.", "source": "مجلس الذهب العالمي / Kitco (3 ديسمبر 2026)"},
+  {"name": "التوترات الجيوسياسية", "score": 1, "value": "تصاعد الهجمات على الناقلات حول مضيق هرمز", "text": "التوتر في الخليج يرفع الطلب على الذهب كملاذ آمن، بس أثره هالأسبوع كان أضعف من أثر الفائدة.", "source": "الجزيرة / Insurance Journal (ديسمبر 2026)"},
+  {"name": "الطلب على صناديق الذهب", "score": -1, "value": "خروج 1.6 مليار دولار (21 طن) في نوفمبر، أول خروج بعد 4 شهور دخول", "text": "المستثمرين في الصناديق قاعدين يبيعون شوي، وهذا يضغط على السعر.", "source": "مجلس الذهب العالمي (تقرير ديسمبر 2026)"}
+ ]
+}
