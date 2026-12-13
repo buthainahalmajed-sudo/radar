@@ -215,6 +215,7 @@
       <li>هذي قراءة للعوامل، مو توقع مضمون. الذهب للمدى الطويل، ومو للمضاربة اليومية.</li>
     </ul>
   </div></details>
+  <div style="text-align:left;margin:8px 0 -4px"><a href="#gold" onclick="event.preventDefault();document.getElementById('gsilver').scrollIntoView({behavior:'smooth'})" style="font-size:13px;font-weight:700;color:var(--navy)">🥈 انتقلي للفضة ↓</a></div>
   <div id="gprices"></div>
   <div id="goutlook"></div>
   <div id="greview"></div>
@@ -222,6 +223,8 @@
   <div id="gfactors"></div>
   <h2>🏦 توقعات بيوت المال الكبرى</h2>
   <div id="gbanks"></div>
+  <h2 class="sec-h" style="margin-top:22px">🥈 الفضة</h2>
+  <div id="gsilver"></div>
   <details class="fold fq" style="margin-top:16px"><summary><span class="ic">؟</span>المصادر وملاحظات</summary><div class="fb note" id="gnote" style="margin:0"></div></details>
 </main>
 
@@ -435,11 +438,7 @@ fetch('gold.json?t=' + Date.now()).then(r => r.json()).then(g => {
       <div style="text-align:center"><div class="small">اليوم</div><div style="font-size:18px;font-weight:700">${pc(P.gold_chg.d)}</div></div></div>
     <div class="pgrid"><div><b>${fmt(P.g22)}</b><span>عيار ٢٢</span></div><div><b>${fmt(P.g21)}</b><span>عيار ٢١</span></div><div><b>${fmt(P.g18)}</b><span>عيار ١٨</span></div></div>
     <div class="chg"><span>أسبوع ${pc(P.gold_chg.w)}</span><span>شهر ${pc(P.gold_chg.m)}</span><span>سنة ${pc(P.gold_chg.y)}</span><span>الأونصة ${fmt(P.gold_oz_sar, 0)} ﷼ ($${fmt(P.gold_oz_usd, 0)})</span></div></div>
-  ${P.silver_g ? `<div class="card" style="border-color:#94a3b8">
-    <div class="top"><div><div class="small">الفضة — سعر الجرام</div><div class="big" style="font-size:28px">${fmt(P.silver_g)} <span style="font-size:16px">﷼</span></div></div>
-      <div style="text-align:center"><div class="small">اليوم</div><div style="font-size:17px;font-weight:700">${pc(P.silver_chg.d)}</div></div></div>
-    <div class="chg"><span>الكيلو ${fmt(P.silver_kg, 0)} ﷼</span><span>أسبوع ${pc(P.silver_chg.w)}</span><span>شهر ${pc(P.silver_chg.m)}</span><span>سنة ${pc(P.silver_chg.y)}</span></div>
-    ${Q(`نسبة الذهب للفضة: ${fmt(P.gold_silver_ratio, 1)}، وش تعني؟`, `يعني أونصة ذهب = ${fmt(P.gold_silver_ratio, 0)} أونصة فضة. كل ما كانت النسبة عالية (فوق ٨٠)، تعتبر الفضة رخيصة نسبيًا مقارنة بالذهب.`)}</div>` : ''}`;
+`;
   const O = { up: ['↗', 'var(--go)', 's-go'], down: ['↘', 'var(--stop)', 's-stop'], flat: ['→', 'var(--wait)', 's-wait'] }[g.outlook];
   $('goutlook').innerHTML = `<div class="card gauge ${O[2]}" style="border-color:${O[1]}">
     <div class="small">اتجاه الذهب للفترة الجاية (أسابيع إلى شهور)</div>
@@ -459,6 +458,24 @@ fetch('gold.json?t=' + Date.now()).then(r => r.json()).then(g => {
     ${banks.map(b => `<tr><td>${b.link ? `<a href="${esc(b.link)}" target="_blank" rel="noopener">${esc(b.bank)}</a>` : esc(b.bank)}<div class="small">${esc(b.date || '')}</div></td>
       <td>$${fmt(b.target_usd, 0)}</td><td><b>${fmt(b.target_usd * 3.75 / 31.1035)}</b> ﷼<div class="small">${pc((b.target_usd / P.gold_oz_usd - 1) * 100)} من الحين</div></td><td>${esc(b.horizon || '')}</td></tr>`).join('')}</table>`
     : '<div class="empty">التوقعات تنزل مع مراجعة الأحد.</div>';
+
+  const SV = g.silver;
+  if (P.silver_g) {
+    const SO = SV ? { up: ['↗', 'var(--go)', 's-go'], down: ['↘', 'var(--stop)', 's-stop'], flat: ['→', 'var(--wait)', 's-wait'] }[SV.outlook] : null;
+    const pos = SV ? Math.max(0, Math.min(100, (P.silver_g - SV.lo52_g) / ((SV.hi52_g - SV.lo52_g) || 1) * 100)) : 0;
+    $('gsilver').innerHTML = `<div class="card" style="border-color:#94a3b8">
+      <div class="top"><div><div class="small">الفضة — سعر الجرام</div><div class="big" style="font-size:30px">${fmt(P.silver_g)} <span style="font-size:16px">﷼</span></div></div>
+        <div style="text-align:center"><div class="small">اليوم</div><div style="font-size:17px;font-weight:700">${pc(P.silver_chg.d)}</div></div></div>
+      <div class="chg"><span>الكيلو ${fmt(P.silver_kg, 0)} ﷼</span><span>أسبوع ${pc(P.silver_chg.w)}</span><span>شهر ${pc(P.silver_chg.m)}</span><span>سنة ${pc(P.silver_chg.y)}</span><span>الأونصة $${fmt(P.silver_oz_usd)}</span></div>
+      ${SV ? `<div class="rng" style="margin-top:16px"><i style="right:calc(${pos.toFixed(1)}% - 9px)"></i></div><div class="rng-l"><span>أدنى سنة <b>${fmt(SV.lo52_g)}</b></span><span>أعلى سنة <b>${fmt(SV.hi52_g)}</b></span></div>
+      <div class="say">الدعم القريب ${fmt(SV.sup_g)} ﷼ والمقاومة ${fmt(SV.res_g)} ﷼ للجرام. ${SV.rsi < 30 ? 'نزلت بقوة مؤخرًا (تشبع بيعي).' : SV.rsi > 70 ? 'ارتفعت بقوة مؤخرًا (تشبع شرائي).' : ''}</div>` : ''}</div>
+    ${SV ? `<div class="card gauge ${SO[2]}" style="border-color:${SO[1]}"><div class="small">اتجاه الفضة للفترة الجاية (أسابيع إلى شهور)</div>
+      <div class="arrow" style="color:${SO[1]}">${SO[0]}</div><div class="lbl" style="color:${SO[1]}">${esc(SV.outlook_text)}</div>
+      <div class="cnt">🟢 ${SV.support} عوامل تدعمها · 🔴 ${SV.pressure} عوامل تضغط عليها</div></div>
+    ${IMP('وش يعني لي؟', 'الفضة أرخص من الذهب ومناسبة للمبالغ الصغيرة، بس حركتها أعنف: ممكن تطلع أو تنزل ضعف الذهب. لو تبين تدخلين فيها، خليها جزء صغير من استثمارك في المعادن، وادخلي على دفعات.')}
+    ${SV.factors.map(f => `<div class="card" style="border-color:${col(f.score)}"><div class="fac"><span class="d" style="background:${col(f.score)}"></span><div><b>${esc(f.name)}</b>${f.weekly ? '<span class="wk">مراجعة أسبوعية</span>' : ''}<div class="v">${esc(f.value || '')}</div></div></div>${Q('ليش؟', `${esc(f.text)}<div class="small">المصدر: ${esc(f.source || '')}</div>`)}</div>`).join('')}
+    ${Q('ليش الفضة تختلف عن الذهب؟', 'الذهب أغلبه للادخار والبنوك المركزية. الفضة نصها تقريبًا للصناعة: الألواح الشمسية والإلكترونيات والسيارات الكهربائية. عشان كذا تتأثر بالاقتصاد والمصانع أكثر من الذهب، وحركتها أقوى في الطلوع والنزول.')}` : '<div class="empty">تحليل الفضة ينزل مع التحديث الجاي.</div>'}`;
+  }
   $('gnote').innerHTML = `آخر تحديث للأسعار: ${esc(g.updated)} بتوقيت الرياض (سعر إغلاق ${esc(P.date)}). الأسعار عالمية بدون مصنعية أو ضريبة، وسعر المحلات أعلى.<br>المصادر: Yahoo Finance، مكتب إحصاءات العمل الأمريكي، والمراجعة الأسبوعية من تقارير البنوك ومجلس الذهب العالمي ورويترز. قراءة للعوامل، مو توقع مضمون ولا توصية.`;
 }).catch(() => { $('gprices').innerHTML = '<div class="empty">بيانات الذهب تنزل الساعة ٧ الصبح.</div>'; });
 

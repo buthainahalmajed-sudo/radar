@@ -5,7 +5,7 @@ on:
     - cron: '5 4 * * *'    # ٧:٠٥ الصبح بتوقيت الرياض
     - cron: '5 14 * * *'   # ٥:٠٥ العصر بتوقيت الرياض
   push:
-    paths: ['docs/gold_review.json']
+    paths: ['docs/gold_review.json', 'radar/macro.py']
   workflow_dispatch:
 
 permissions:
