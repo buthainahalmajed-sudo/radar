@@ -69,6 +69,9 @@ def update(codes, force=False):
     names = dict(old.get('names', {}))
     names.update({k: v for k, v in from_mubasher().items()})
     names.update(from_tadawul())
+    from names_ar import AR
+    for c, n in AR.items():  # الاسم العربي المختصر يغلب الإنجليزي
+        if c not in names or not re.search(r'[\u0600-\u06FF]', names[c]): names[c] = n
     missing = [c for c in codes if c not in names]
     if missing:  # احتياط: الاسم الإنجليزي من ياهو
         import yfinance as yf
