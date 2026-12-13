@@ -202,7 +202,7 @@ def market_snapshot(data, t):
         prev = d.iloc[:-1]
         vol = d['Volume'].tail(21)
         out[c] = {
-            'p': round(p, 2), 'd1': ch(1), 'd5': ch(5), 'd21': ch(21),
+            'p': round(p, 2), 'd1': ch(1), 'd5': ch(5), 'd21': ch(21), 'd250': ch(250),
             's50': round(float(cl.tail(50).mean()), 2), 's200': round(float(cl.tail(200).mean()), 2) if len(cl) >= 200 else None,
             'rsi': round(float(rsi(cl).iloc[-1]), 1),
             'sup': round(float(prev['Low'].tail(20).min()), 2), 'res': round(float(prev['High'].tail(20).max()), 2),
@@ -243,6 +243,10 @@ def main(mode):
     data = fetch(sorted(set(codes) | set(holdings)) + ['^TASI'])
     if mode != 'test':
         market_snapshot(data, t)
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent)); import names; names.update(codes)
+        except Exception as e:
+            print('names failed', e)
     last_dates = [df.dropna(subset=['Close']).index[-1].date().isoformat() for df in data.values() if len(df.dropna(subset=['Close']))]
     if mode == 'test':  # تجربة: نحلل آخر جلسة ونرسل ملخص بدون ما نغيّر الصفحة
         today = max(last_dates)
