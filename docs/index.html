@@ -550,7 +550,7 @@ function getHold() {
   return v;
 }
 const PLANS = { c:{ n:'🛡️ محافظة', t:8, s:6, tr:5 }, b:{ n:'⚖️ متوازنة', t:15, s:10, tr:8 }, a:{ n:'🚀 جريئة', t:25, s:15, tr:12 } };
-let ALLN = {};
+let ALLN = {}, DIV = {};
 function parseHold(s) { return s.split(',').map(x => x.trim()).filter(Boolean).map(x => { const [c, cost, q, n, pl] = x.split(':').map(y => y.trim()); if (n) NAMES[c] = n; return { c, cost:+cost || 0, q:+q || 0, n:n || '', pl:PLANS[pl] ? pl : 'b' }; }).filter(h => /^\d{4}$/.test(h.c)); }
 function saveHold(H) { const v = H.map(h => [h.c, h.cost || '', h.q || '', (h.n || '').replace(/[:,]/g, ' '), h.pl].join(':')).join(','); try { localStorage.setItem('radar_hold', v); } catch (e) {} }
 function peaks() { try { return JSON.parse(localStorage.getItem('radar_peak') || '{}'); } catch (e) { return {}; } }
@@ -594,7 +594,7 @@ function stockCard(h, i, PK) {
   return `<details class="mk" style="--tc:${t.c}" data-i="${i}"><summary><div class="hd2"><div><div class="nm">${esc(nm(h.c))}${A.al.length ? `<span class="badge">${A.al.map(a => a[0]).join('')}</span>` : ''}</div><div class="cd">${esc(h.c)} · <span class="tr" style="--tc:${t.c}">${t.t}</span> · ${A.P.n}</div></div>
     <div class="px">${f2(m.p)} <span style="font-size:13px">﷼</span><small>${pcx(m.d1)} اليوم${h.cost ? ' · ' + pcx(A.gain) + ' عن شرائك' : ''}</small></div></div>
     <div class="say">${oneLine(m, A, h)} <span class="small">(اضغطي للتفاصيل)</span></div></summary>
-    <div class="sec"><h4>📊 وش صار؟</h4><div class="chips"><span>اليوم ${pcx(m.d1)}</span><span>أسبوع ${pcx(m.d5)}</span><span>شهر ${pcx(m.d21)}</span><span>سنة ${pcx(m.d250)}</span></div>
+    <div class="sec"><h4>📊 وش صار؟</h4><div class="chips"><span>اليوم ${pcx(m.d1)}</span><span>أسبوع ${pcx(m.d5)}</span><span>شهر ${pcx(m.d21)}</span><span>سنة ${pcx(m.d250)}</span>${(DIV[h.c] || [0])[0] ? `<span>💰 توزيعات ${DIV[h.c][0]}٪ سنويًا</span>` : ''}${DIV[h.c] && DIV[h.c][1] ? `<span>آخر استحقاق ${DIV[h.c][1]}</span>` : ''}</div>
       <div class="say">${mm != null && m.d21 != null ? (m.d21 > mm ? `آخر شهر أداؤه <b>أقوى</b> من أغلب أسهم السوق (المتوسط ${pcx(mm)}).` : `آخر شهر أداؤه <b>أضعف</b> من أغلب أسهم السوق (المتوسط ${pcx(mm)}).`) : ''} ${h.q ? `قيمة أسهمك ${f2(val)} ﷼${h.cost ? '، والربح/الخسارة <bdi dir="ltr">' + (plv >= 0 ? '+' : '') + f2(plv) + '</bdi> ﷼' : ''}.` : ''}</div></div>
     <div class="sec"><h4>🗺️ الخريطة الفنية</h4>${rng(m)}<div class="say">${sayOf(m, h.cost)}</div>
       ${Q('وش يعني الدعم والمقاومة والمتوسطات؟', '<b>الدعم</b> = أقل سعر في آخر ٢٠ يوم، غالبًا يرتد السهم عنده. <b>المقاومة</b> = أعلى سعر في آخر ٢٠ يوم، غالبًا يتوقف عنده. <b>متوسط ٥٠ و٢٠٠ يوم</b> = متوسط السعر، فوقه يعني الاتجاه صاعد. <b>RSI</b> فوق ٧٠ = ارتفع بسرعة، وتحت ٣٠ = نزل بسرعة.')}</div>
@@ -652,7 +652,7 @@ function alert0(t) { $('addq').value = ''; $('addq').placeholder = t; }
 $('holdsave').onclick = () => { const v = $('holdtxt').value.trim(); if (!v) return; if (v.includes('#mine/h=')) { history.replaceState(null, '', v.slice(v.indexOf('#mine/h='))); restoreHold(); } else { try { localStorage.setItem('radar_hold', v); } catch (e) {} } $('holdbox').open = false; renderMine(); };
 $('holdlink').onclick = () => { const l = holdLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { $('holdlink').textContent = '✅ انسخ'; }).catch(() => prompt('انسخي الرابط:', l)); };
 $('holdclear').onclick = () => { if (!$('holdclear').dataset.sure) { $('holdclear').dataset.sure = 1; $('holdclear').textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; } try { localStorage.removeItem('radar_hold'); } catch (e) {} delete $('holdclear').dataset.sure; $('holdclear').textContent = 'امسحي كل أسهمي من الجوال'; renderMine(); };
-fetch('names.json?t=' + Date.now()).then(r => r.json()).then(j => { ALLN = j.names || {}; Object.entries(ALLN).forEach(([c, n]) => { if (!NAMES[c]) NAMES[c] = n; }); $('stocklist').innerHTML = ''; renderMine(); }).catch(() => {});
+fetch('names.json?t=' + Date.now()).then(r => r.json()).then(j => { ALLN = j.names || {}; DIV = j.div || {}; Object.entries(ALLN).forEach(([c, n]) => { if (!NAMES[c]) NAMES[c] = n; }); $('stocklist').innerHTML = ''; renderMine(); if (typeof renderFilter === 'function') renderFilter(); }).catch(() => {});
 fetch('market.json?t=' + Date.now()).then(r => r.json()).then(m => { MKT = m; renderLeaders(); renderMine(); renderCalc(); }).catch(() => { renderLeaders(); renderMine(); renderCalc(); });
 
 // ===== مبلغي: الحاسبة والفلتر التعليمي =====
@@ -681,6 +681,7 @@ const FILTERS = {
   lead: { n:'🏛️ قيادية صاعدة', why:'من أكبر شركات السوق، واتجاهها صاعد', f:(c, m) => LEADERS.includes(c) && trend(m).k === 'up' },
   up: { n:'📈 اتجاه صاعد قوي', why:'فوق متوسط ٥٠ و٢٠٠ يوم، ومرتفع عن سنة', f:(c, m) => trend(m).k === 'up' && (m.d250 || 0) > 10 },
   dip: { n:'🧲 صاعدة وقريبة من الدعم', why:'اتجاهها صاعد ونزلت قريب من الدعم، يعني سعر دخول أقرب', f:(c, m) => trend(m).k === 'up' && m.p <= m.sup * 1.03 },
+  div: { n:'💰 توزع أرباح', why:'عائد التوزيعات في آخر سنة ٣٪ أو أكثر، واتجاهها مو هابط', f:(c, m) => (DIV[c] || [0])[0] >= 3 && trend(m).k !== 'dn' },
   calm: { n:'🛡️ هادئة', why:'حركتها في السنة أقل من غيرها (مخاطرة أقل)', f:(c, m) => m.hi52 && (m.hi52 - m.lo52) / m.p < 0.3 && trend(m).k !== 'dn' },
 };
 function renderFilter() {
@@ -688,9 +689,9 @@ function renderFilter() {
   $('fchips').innerHTML = Object.entries(FILTERS).map(([k, F]) => `<span data-f="${k}" class="${k === FSEL ? 'on' : ''}">${F.n}</span>`).join('');
   const amt = +$('pamt').value || 0, R = PP[PSEL], per = amt ? (amt * (1 - R.cash / 100)) / Math.max(1, Math.min(R.n, Math.floor(amt * (1 - R.cash / 100) / 300))) : 1e9, F = FILTERS[FSEL];
   const rows = Object.entries(MKT.stocks).filter(([c, m]) => c[0] !== '^' && F.f(c, m) && m.p <= per)
-    .sort((x, y) => (LEADERS.includes(y[0]) - LEADERS.includes(x[0])) || (y[1].d21 || 0) - (x[1].d21 || 0)).slice(0, 10);
+    .sort((x, y) => FSEL === 'div' ? ((DIV[y[0]] || [0])[0] - (DIV[x[0]] || [0])[0]) : ((LEADERS.includes(y[0]) - LEADERS.includes(x[0])) || (y[1].d21 || 0) - (x[1].d21 || 0))).slice(0, 10);
   const mine = parseHold(getHold()).map(h => h.c);
-  $('fout').innerHTML = `<div class="small" style="margin:6px 0">${F.why}. ${rows.length ? `أول ${rows.length} أمثلة:` : ''}</div>` + (rows.length ? rows.map(([c, m]) => `<div class="res"><div><b>${esc(nm(c))}</b> <span class="cd">${c}</span><span class="small">${f2(m.p)} ﷼ · شهر ${pcx(m.d21)} · سنة ${pcx(m.d250)}</span></div>
+  $('fout').innerHTML = `<div class="small" style="margin:6px 0">${F.why}. ${rows.length ? `أول ${rows.length} أمثلة:` : ''}</div>` + (rows.length ? rows.map(([c, m]) => `<div class="res"><div><b>${esc(nm(c))}</b> <span class="cd">${c}</span><span class="small">${f2(m.p)} ﷼ · شهر ${pcx(m.d21)} · سنة ${pcx(m.d250)}${(DIV[c] || [0])[0] ? ' · توزيعات ' + DIV[c][0] + '٪' : ''}</span></div>
     ${mine.includes(c) ? '<span class="small">في قائمتك ✓</span>' : `<button data-add="${c}">➕ تابعيه</button>`}</div>`).join('') : '<div class="empty">ما فيه أسهم تنطبق عليها الشروط الحين وسعرها في حدود مبلغك.</div>')
     + '<div class="small" style="margin-top:8px">«تابعيه» يضيف السهم لصفحة «أسهمي» عشان تتعلمين عليه وتراقبينه، مو أمر شراء.</div>';
 }

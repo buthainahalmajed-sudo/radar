@@ -26,14 +26,47 @@ def from_tadawul():
     return out
 
 
+def from_mubasher():
+    out = {}
+    for page in range(1, 30):
+        u = 'https://www.mubasher.info/countries/sa/companies' + (f'?page={page}' if page > 1 else '')
+        try:
+            t = _get(u)
+        except Exception as e:
+            print('names: mubasher', page, e); break
+        found = 0
+        for code, name in re.findall(r'/stocks/(\d{4})[^"]*"[^>]*>\s*([^<]{2,80}?)\s*<', t):
+            name = html.unescape(name).strip()
+            if re.search(r'[\u0600-\u06FF]', name) and code not in out:
+                out[code] = re.sub(r'^شركة\s+', '', name); found += 1
+        if not found: break
+    print('names: mubasher', len(out))
+    return out
+
+
+def dividends(codes):
+    import yfinance as yf
+    out = {}
+    for c in codes:
+        try:
+            i = yf.Ticker(c + '.SR').info
+            y = i.get('trailingAnnualDividendYield') or 0
+            ex = i.get('exDividendDate')
+            out[c] = [round(y * 100, 2), time.strftime('%Y-%m-%d', time.gmtime(ex)) if ex else None]
+        except Exception:
+            pass
+    return out
+
+
 def update(codes, force=False):
     old = {}
     if OUT.exists():
         try: old = json.loads(OUT.read_text())
         except Exception: old = {}
-    if not force and old.get('names') and time.time() - old.get('ts', 0) < 7 * 86400 and len(old['names']) >= len(codes) * 0.9:
+    if not force and old.get('names') and time.time() - old.get('ts', 0) < 7 * 86400 and len(old['names']) >= len(codes) * 0.9 and old.get('v') == 2:
         return
     names = dict(old.get('names', {}))
+    names.update({k: v for k, v in from_mubasher().items()})
     names.update(from_tadawul())
     missing = [c for c in codes if c not in names]
     if missing:  # احتياط: الاسم الإنجليزي من ياهو
@@ -44,5 +77,6 @@ def update(codes, force=False):
                 if n: names[c] = n.strip()
             except Exception:
                 pass
-    OUT.write_text(json.dumps({'ts': time.time(), 'names': names}, ensure_ascii=False, separators=(',', ':')))
+    div = dividends(codes)
+    OUT.write_text(json.dumps({'ts': time.time(), 'v': 2, 'names': names, 'div': div}, ensure_ascii=False, separators=(',', ':')))
     print(f'names: {len(names)} (missing before fallback {len(missing)})')
