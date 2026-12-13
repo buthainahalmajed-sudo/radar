@@ -142,6 +142,9 @@
   .chk { list-style:none; padding:0; margin:0; font-size:13.5px; line-height:1.9; }
   .badge { display:inline-block; font-size:12px; padding:1px 8px; border-radius:10px; background:#fef3c7; color:#92400e; margin-inline-start:4px; }
   .del { background:none; border:0; color:var(--stop); font:inherit; font-size:13px; cursor:pointer; padding:6px 0; }
+  #fchips span { cursor:pointer; padding:6px 10px; font-size:13px; } #fchips span.on { background:var(--navy); color:#fff; }
+  .res { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 0; border-top:1px solid #eef0f3; font-size:14px; } .res .small { display:block; }
+  .res button { font:inherit; font-size:12.5px; padding:6px 10px; border-radius:10px; border:1px solid var(--navy); background:#fff; color:var(--navy); cursor:pointer; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -149,7 +152,7 @@
   <div class="hd"><div><h1>📡 رادار بثينة للفرص</h1><div class="sub" style="opacity:.95;font-weight:700">مرحلة Invest · ماراثون أول ١٠٠ ألف ﷼</div><div class="sub" id="updated">جاري التحميل…</div>
     <div class="fs"><span>حجم الخط</span><button id="fs-dn" aria-label="تصغير الخط">أ−</button><button id="fs-up" aria-label="تكبير الخط">أ+</button></div></div>
     <img src="logo.png" alt="ماراثون أول ١٠٠ ألف ريال" class="logo"></div>
-  <nav><a href="#stocks" id="t-stocks" class="on">📈 فرص الأسهم</a><a href="#leaders" id="t-leaders">🏛️ القيادية</a><a href="#mine" id="t-mine">💼 أسهمي</a><a href="#gold" id="t-gold">🥇 الذهب</a><a href="#out" id="t-out">🧭 فرص أخرى</a></nav>
+  <nav><a href="#stocks" id="t-stocks" class="on">📈 فرص الأسهم</a><a href="#leaders" id="t-leaders">🏛️ القيادية</a><a href="#mine" id="t-mine">💼 أسهمي</a><a href="#plan" id="t-plan">🧮 مبلغي</a><a href="#gold" id="t-gold">🥇 الذهب</a><a href="#out" id="t-out">🧭 فرص أخرى</a></nav>
 </header>
 
 <main id="p-stocks">
@@ -183,6 +186,22 @@
     <span style="--c:var(--done)">رمادي: وصلت الهدف أو انتهت</span>
   </div>
   <p class="note">القواعد مبدئية وتتحدّث بقواعد منهجك. الأسعار متأخرة تقريبًا ١٥ دقيقة. تحليل آلي للتعلّم، مو ضمان ولا توصية ملزمة.</p></div></details>
+</main>
+
+<main id="p-plan" hidden>
+  <div class="card">
+    <b style="color:var(--navy);font-size:16px">🧮 عندي مبلغ، كيف أوزعه؟</b>
+    <div class="inrow" style="margin-top:10px"><div><label>المبلغ ﷼</label><input type="number" inputmode="numeric" id="pamt" value="2000"></div>
+      <div><label>طريقتي</label><select id="pkind" style="width:100%;font:inherit;padding:8px;border:1px solid #d1d5db;border-radius:10px;background:#fff"><option value="inv">استثمار طويل</option><option value="trd">تداول</option></select></div></div>
+    <div class="plan" id="pplan" style="margin-top:10px"><button data-p="c">🛡️ محافظة</button><button data-p="b" class="on">⚖️ متوازنة</button><button data-p="a">🚀 جريئة</button></div>
+    <div id="pout"></div>
+  </div>
+  <div class="card">
+    <b style="color:var(--navy);font-size:16px">🔍 فلتر تعليمي: أسهم تنطبق عليها شروط</b>
+    <div class="small" style="margin:4px 0 8px">اختاري شرط، وتطلع لك أمثلة من السوق تنطبق عليها، وسعر السهم الواحد في حدود مبلغك. هذي أمثلة للتعلم، مو توصية شراء.</div>
+    <div class="chips" id="fchips"></div>
+    <div id="fout"></div>
+  </div>
 </main>
 
 <main id="p-gold" hidden>
@@ -634,11 +653,55 @@ $('holdsave').onclick = () => { const v = $('holdtxt').value.trim(); if (!v) ret
 $('holdlink').onclick = () => { const l = holdLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { $('holdlink').textContent = '✅ انسخ'; }).catch(() => prompt('انسخي الرابط:', l)); };
 $('holdclear').onclick = () => { if (!$('holdclear').dataset.sure) { $('holdclear').dataset.sure = 1; $('holdclear').textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; } try { localStorage.removeItem('radar_hold'); } catch (e) {} delete $('holdclear').dataset.sure; $('holdclear').textContent = 'امسحي كل أسهمي من الجوال'; renderMine(); };
 fetch('names.json?t=' + Date.now()).then(r => r.json()).then(j => { ALLN = j.names || {}; Object.entries(ALLN).forEach(([c, n]) => { if (!NAMES[c]) NAMES[c] = n; }); $('stocklist').innerHTML = ''; renderMine(); }).catch(() => {});
-fetch('market.json?t=' + Date.now()).then(r => r.json()).then(m => { MKT = m; renderLeaders(); renderMine(); }).catch(() => { renderLeaders(); renderMine(); });
+fetch('market.json?t=' + Date.now()).then(r => r.json()).then(m => { MKT = m; renderLeaders(); renderMine(); renderCalc(); }).catch(() => { renderLeaders(); renderMine(); renderCalc(); });
+
+// ===== مبلغي: الحاسبة والفلتر التعليمي =====
+const PP = { c:{ cash:20, n:6, risk:1 }, b:{ cash:10, n:4, risk:2 }, a:{ cash:5, n:3, risk:3 } };
+let PSEL = 'b', FSEL = 'lead';
+function renderCalc() {
+  const amt = +$('pamt').value || 0, kind = $('pkind').value, R = PP[PSEL], P = PLANS[PSEL];
+  if (amt < 100) { $('pout').innerHTML = '<div class="small" style="margin-top:8px">اكتبي مبلغك.</div>'; return; }
+  const cash = amt * R.cash / 100, inv = amt - cash, n = Math.max(1, Math.min(R.n, Math.floor(inv / 300))), per = inv / n;
+  let body = `<div class="lv" style="grid-template-columns:repeat(3,1fr)"><div><b>${f2(inv)}</b>للأسهم ﷼</div><div><b>${f2(cash)}</b>احتياط نقدي ﷼ (${R.cash}٪)</div><div><b>${n}</b>عدد الأسهم</div></div>
+    <div class="say">كل سهم تقريبًا <b>${f2(per)} ﷼</b>، وما يزيد أي سهم عن ${Math.round(100 / n)}٪ من فلوسك. التنويع يخلي خسارة سهم واحد ما تهز محفظتك كلها.</div>`;
+  if (kind === 'inv') {
+    body += `<div class="sec"><h4>📅 الشراء على دفعات</h4><div class="say">بدل ما تدخلين بالمبلغ كله مرة وحدة، قسميه على ٣ أشهر: <b>${f2(inv / 3)} ﷼</b> كل شهر. كذا يتوسط سعر شرائك، وما يهمك إذا السوق نزل بعد ما اشتريتي.</div>
+      ${Q('ليش الاحتياط؟', 'الاحتياط يخليك تشترين لو نزل السوق فجأة بدل ما تبيعين وأنتِ خسرانة. وهو مو مكان فلوس الطوارئ: الطوارئ برا الاستثمار أصلًا.')}
+      <div class="small">في الاستثمار الطويل ركزي على الشركات القيادية واللي توزع أرباح، وتابعيها كل شهر مو كل يوم.</div></div>`;
+  } else {
+    const maxLoss = amt * R.risk / 100, pos = Math.min(per, maxLoss / (P.s / 100));
+    body += `<div class="sec"><h4>⚖️ حدود الصفقة الواحدة</h4><div class="lv"><div><b>${f2(maxLoss)}</b>أقصى خسارة ﷼ (${R.risk}٪)</div><div><b>${f2(pos)}</b>حجم الصفقة ﷼</div><div><b>${P.s}٪</b>وقف الخسارة</div></div>
+      <div class="say">لو حطيتي <b>${f2(pos)} ﷼</b> في سهم ووقفتي الخسارة عند −${P.s}٪، أقصى خسارتك ${f2(maxLoss)} ﷼ بس. وهدفك +${P.t}٪ يعني ربح تقريبًا <b>${f2(pos * P.t / 100)} ﷼</b>.</div>
+      ${Q('ليش أحسب الخسارة قبل الربح؟', 'المتداول الناجح يحدد كم يخسر قبل ما يدخل. إذا كانت أقصى خسارة صغيرة، تقدرين تغلطين كم مرة وتبقى فلوسك موجودة. وبعد ما تشترين، أضيفي السهم في «أسهمي» بنفس الخطة عشان تجيك التنبيهات.')}</div>`;
+  }
+  $('pout').innerHTML = body + '<div class="small" style="margin-top:8px">أرقام تعليمية عامة. تأكدي من عمولة وسيطك، والقرار قرارك.</div>';
+  renderFilter();
+}
+const FILTERS = {
+  lead: { n:'🏛️ قيادية صاعدة', why:'من أكبر شركات السوق، واتجاهها صاعد', f:(c, m) => LEADERS.includes(c) && trend(m).k === 'up' },
+  up: { n:'📈 اتجاه صاعد قوي', why:'فوق متوسط ٥٠ و٢٠٠ يوم، ومرتفع عن سنة', f:(c, m) => trend(m).k === 'up' && (m.d250 || 0) > 10 },
+  dip: { n:'🧲 صاعدة وقريبة من الدعم', why:'اتجاهها صاعد ونزلت قريب من الدعم، يعني سعر دخول أقرب', f:(c, m) => trend(m).k === 'up' && m.p <= m.sup * 1.03 },
+  calm: { n:'🛡️ هادئة', why:'حركتها في السنة أقل من غيرها (مخاطرة أقل)', f:(c, m) => m.hi52 && (m.hi52 - m.lo52) / m.p < 0.3 && trend(m).k !== 'dn' },
+};
+function renderFilter() {
+  if (!MKT) { $('fout').innerHTML = '<div class="empty">البيانات تنزل مع تشغيل الرادار.</div>'; return; }
+  $('fchips').innerHTML = Object.entries(FILTERS).map(([k, F]) => `<span data-f="${k}" class="${k === FSEL ? 'on' : ''}">${F.n}</span>`).join('');
+  const amt = +$('pamt').value || 0, R = PP[PSEL], per = amt ? (amt * (1 - R.cash / 100)) / Math.max(1, Math.min(R.n, Math.floor(amt * (1 - R.cash / 100) / 300))) : 1e9, F = FILTERS[FSEL];
+  const rows = Object.entries(MKT.stocks).filter(([c, m]) => c[0] !== '^' && F.f(c, m) && m.p <= per)
+    .sort((x, y) => (LEADERS.includes(y[0]) - LEADERS.includes(x[0])) || (y[1].d21 || 0) - (x[1].d21 || 0)).slice(0, 10);
+  const mine = parseHold(getHold()).map(h => h.c);
+  $('fout').innerHTML = `<div class="small" style="margin:6px 0">${F.why}. ${rows.length ? `أول ${rows.length} أمثلة:` : ''}</div>` + (rows.length ? rows.map(([c, m]) => `<div class="res"><div><b>${esc(nm(c))}</b> <span class="cd">${c}</span><span class="small">${f2(m.p)} ﷼ · شهر ${pcx(m.d21)} · سنة ${pcx(m.d250)}</span></div>
+    ${mine.includes(c) ? '<span class="small">في قائمتك ✓</span>' : `<button data-add="${c}">➕ تابعيه</button>`}</div>`).join('') : '<div class="empty">ما فيه أسهم تنطبق عليها الشروط الحين وسعرها في حدود مبلغك.</div>')
+    + '<div class="small" style="margin-top:8px">«تابعيه» يضيف السهم لصفحة «أسهمي» عشان تتعلمين عليه وتراقبينه، مو أمر شراء.</div>';
+}
+$('pamt').oninput = renderCalc; $('pkind').onchange = renderCalc;
+$('pplan').onclick = e => { const b = e.target.closest('button'); if (!b) return; PSEL = b.dataset.p; [...$('pplan').children].forEach(x => x.classList.toggle('on', x === b)); renderCalc(); };
+$('fchips').onclick = e => { const sp = e.target.closest('span'); if (!sp) return; FSEL = sp.dataset.f; renderFilter(); };
+$('fout').onclick = e => { const b = e.target.closest('button'); if (!b || !b.dataset.add) return; const H = parseHold(getHold()); if (!H.some(h => h.c === b.dataset.add)) { H.unshift({ c:b.dataset.add, cost:0, q:0, n:NAMES[b.dataset.add] || '', pl:PSEL }); saveHold(H); } renderFilter(); renderMine(); };
 
 function showTab() {
-  const t = ({ '#out': 'out', '#gold': 'gold', '#leaders': 'leaders', '#mine': 'mine' })[location.hash.split('/')[0]] || 'stocks';
-  ['stocks', 'leaders', 'mine', 'gold', 'out'].forEach(k => { $('p-' + k).hidden = k !== t; $('t-' + k).classList.toggle('on', k === t); });
+  const t = ({ '#out': 'out', '#gold': 'gold', '#leaders': 'leaders', '#mine': 'mine', '#plan': 'plan' })[location.hash.split('/')[0]] || 'stocks';
+  ['stocks', 'leaders', 'mine', 'plan', 'gold', 'out'].forEach(k => { $('p-' + k).hidden = k !== t; $('t-' + k).classList.toggle('on', k === t); });
 }
 addEventListener('hashchange', showTab); showTab();
 </script>
