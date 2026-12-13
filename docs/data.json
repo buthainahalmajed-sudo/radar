@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13 11:15",
+ "updated": "2026-12-13 11:23",
  "mode": "live",
  "rules": {
   "min_value_sar": 5000000,
@@ -14,31 +14,31 @@
  "signals": [
   {
    "code": "2381",
-   "price": 96.05,
-   "rsi": 52.7,
-   "vol_ratio": 0.92,
+   "price": 95.8,
+   "rsi": 52.0,
+   "vol_ratio": 0.94,
    "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:2381",
    "type": "ارتداد",
-   "level": 95.67,
-   "entry": 96.05,
-   "stop": 90.89,
-   "target": 106.37,
-   "why": "اتجاه صاعد، ونزل لمتوسط ٥٠ (95.67) وارتد منه",
+   "level": 95.66,
+   "entry": 95.8,
+   "stop": 90.64,
+   "target": 106.12,
+   "why": "اتجاه صاعد، ونزل لمتوسط ٥٠ (95.66) وارتد منه",
    "date": "2026-12-13",
    "status": "مبدئي",
    "time": "10:58"
   },
   {
    "code": "2130",
-   "price": 15.17,
-   "rsi": 50.4,
-   "vol_ratio": 0.39,
+   "price": 15.13,
+   "rsi": 49.8,
+   "vol_ratio": 0.38,
    "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:2130",
    "type": "ارتداد",
    "level": 15.06,
-   "entry": 15.17,
-   "stop": 14.09,
-   "target": 17.33,
+   "entry": 15.13,
+   "stop": 14.05,
+   "target": 17.29,
    "why": "اتجاه صاعد، ونزل لمتوسط ٥٠ (15.06) وارتد منه",
    "date": "2026-12-13",
    "status": "مبدئي",
@@ -59,7 +59,7 @@
    "date": "2026-12-08",
    "status": "مبدئي",
    "time": "18:58",
-   "now": 17.9
+   "now": 17.78
   },
   {
    "code": "2381",
@@ -76,7 +76,7 @@
    "date": "2026-12-08",
    "status": "مبدئي",
    "time": "18:58",
-   "now": 96.05
+   "now": 95.8
   },
   {
    "code": "4030",
@@ -93,7 +93,7 @@
    "date": "2026-12-07",
    "status": "مبدئي",
    "time": "23:17",
-   "now": 36.68
+   "now": 36.66
   },
   {
    "code": "4250",
@@ -110,7 +110,7 @@
    "date": "2026-12-07",
    "status": "مبدئي",
    "time": "23:17",
-   "now": 17.9
+   "now": 17.78
   },
   {
    "code": "7200",
@@ -127,7 +127,7 @@
    "date": "2026-12-07",
    "status": "مبدئي",
    "time": "23:17",
-   "now": 283.2
+   "now": 285.8
   },
   {
    "code": "2190",
@@ -144,7 +144,7 @@
    "date": "2026-12-07",
    "status": "مبدئي",
    "time": "23:17",
-   "now": 37.68
+   "now": 37.64
   },
   {
    "code": "7211",
@@ -161,7 +161,7 @@
    "date": "2026-12-07",
    "status": "مبدئي",
    "time": "23:17",
-   "now": 30.76
+   "now": 30.82
   },
   {
    "code": "2110",
@@ -195,7 +195,7 @@
    "date": "2026-12-06",
    "status": "مؤكد",
    "time": "18:59",
-   "now": 30.76
+   "now": 30.82
   },
   {
    "code": "6050",
@@ -212,88 +212,88 @@
    "date": "2026-12-06",
    "status": "مؤكد",
    "time": "18:59",
-   "now": 52.85
+   "now": 52.9
   }
  ],
  "candidates": [
   {
    "code": "2190",
-   "price": 37.68,
-   "rsi": 62.1,
-   "vol_ratio": 0.59,
+   "price": 37.64,
+   "rsi": 61.7,
+   "vol_ratio": 0.58,
    "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:2190",
    "level": 37.78,
-   "gap_pct": 0.3,
+   "gap_pct": 0.4,
    "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
   },
   {
    "code": "4030",
-   "price": 36.68,
-   "rsi": 64.7,
-   "vol_ratio": 1.32,
+   "price": 36.66,
+   "rsi": 64.3,
+   "vol_ratio": 1.36,
    "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:4030",
    "level": 37.14,
    "gap_pct": 1.3,
    "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
   },
   {
-   "code": "4250",
-   "price": 17.9,
-   "rsi": 68.5,
-   "vol_ratio": 0.76,
-   "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:4250",
-   "level": 18.15,
-   "gap_pct": 1.4,
-   "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
-  },
-  {
    "code": "4300",
-   "price": 20.36,
-   "rsi": 61.0,
-   "vol_ratio": 0.15,
+   "price": 20.38,
+   "rsi": 61.2,
+   "vol_ratio": 0.14,
    "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:4300",
    "level": 20.68,
-   "gap_pct": 1.6,
+   "gap_pct": 1.5,
    "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
   },
   {
    "code": "8300",
    "price": 15.7,
    "rsi": 70.3,
-   "vol_ratio": 0.58,
+   "vol_ratio": 0.52,
    "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:8300",
    "level": 15.95,
    "gap_pct": 1.6,
    "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
   },
   {
-   "code": "6015",
-   "price": 2.7,
-   "rsi": 56.7,
-   "vol_ratio": 0.1,
-   "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:6015",
-   "level": 2.75,
-   "gap_pct": 1.9,
-   "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
-  },
-  {
    "code": "2083",
-   "price": 48.84,
-   "rsi": 64.4,
-   "vol_ratio": 0.09,
+   "price": 48.92,
+   "rsi": 65.0,
+   "vol_ratio": 0.19,
    "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:2083",
    "level": 49.8,
-   "gap_pct": 2.0,
+   "gap_pct": 1.8,
    "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
   },
   {
    "code": "7200",
-   "price": 283.2,
-   "rsi": 60.1,
-   "vol_ratio": 1.46,
+   "price": 285.8,
+   "rsi": 61.8,
+   "vol_ratio": 1.6,
    "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:7200",
    "level": 291.2,
-   "gap_pct": 2.8,
+   "gap_pct": 1.9,
+   "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
+  },
+  {
+   "code": "4250",
+   "price": 17.78,
+   "rsi": 66.6,
+   "vol_ratio": 0.72,
+   "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:4250",
+   "level": 18.15,
+   "gap_pct": 2.1,
+   "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
+  },
+  {
+   "code": "6015",
+   "price": 2.69,
+   "rsi": 55.5,
+   "vol_ratio": 0.11,
+   "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:6015",
+   "level": 2.75,
+   "gap_pct": 2.2,
    "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
   }
  ],
