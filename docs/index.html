@@ -151,7 +151,7 @@
 <body>
 <header>
   <div class="hd"><div><h1>📡 رادار بثينة للفرص</h1><div class="sub" style="opacity:.95;font-weight:700">مرحلة Invest · ماراثون أول ١٠٠ ألف ﷼</div><div class="sub" id="updated">جاري التحميل…</div>
-    <div class="fs"><span>حجم الخط</span><button id="fs-dn" aria-label="تصغير الخط">أ−</button><button id="fs-up" aria-label="تكبير الخط">أ+</button></div></div>
+    <div class="fs"><span>حجم الخط</span><button id="fs-dn" aria-label="تصغير الخط">أ−</button><button id="fs-up" aria-label="تكبير الخط">أ+</button><button id="guide-btn" aria-label="فيديو الشرح" title="كيف أستخدم الرادار؟">🎬</button></div></div>
     <img src="logo.png" alt="ماراثون أول ١٠٠ ألف ريال" class="logo"></div>
   <nav><a href="#stocks" id="t-stocks" class="on">📈 فرص الأسهم</a><a href="#leaders" id="t-leaders">🏛️ القيادية</a><a href="#mine" id="t-mine">💼 أسهمي</a><a href="#plan" id="t-plan">🧮 مبلغي</a><a href="#gold" id="t-gold">🥇 الذهب والفضة</a><a href="#out" id="t-out">🏠 عقار واكتتابات</a></nav>
 </header>
@@ -723,6 +723,18 @@ function showTab() {
   ['stocks', 'leaders', 'mine', 'plan', 'gold', 'out'].forEach(k => { $('p-' + k).hidden = k !== t; $('t-' + k).classList.toggle('on', k === t); });
 }
 addEventListener('hashchange', showTab); showTab();
+</script>
+<div id="guide" hidden style="position:fixed;inset:0;z-index:90;background:rgba(10,20,40,.88);display:flex;align-items:center;justify-content:center;padding:14px">
+  <div style="width:100%;max-width:420px;text-align:center">
+    <div style="display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px"><b>🎬 كيف أستخدم الرادار؟</b><button id="guide-x" style="background:#fff;border:0;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer">✕ سكّري</button></div>
+    <video id="guide-v" controls playsinline preload="none" poster="guide.jpg" style="width:100%;max-height:80vh;border-radius:14px;background:#000"></video>
+  </div></div>
+<script>
+(() => { const g = document.getElementById('guide'), v = document.getElementById('guide-v');
+  document.getElementById('guide-btn').onclick = () => { if (!v.src) v.src = 'guide.mp4'; g.hidden = false; g.style.display = 'flex'; };
+  const close = () => { v.pause(); g.hidden = true; g.style.display = 'none'; };
+  document.getElementById('guide-x').onclick = close; g.onclick = e => { if (e.target === g) close(); };
+  g.style.display = 'none'; })();
 </script>
 </body>
 </html>
