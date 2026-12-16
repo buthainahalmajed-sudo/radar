@@ -175,7 +175,17 @@
 const GATE_MODE = 'trainee', GATE_SALT = 'radar-bth-2026|', GATE_OWNER = ['ad8567b8d3cd01c27df2b2f8164f76a95adcc7b2dbcc17d912fbc0eb34e8ae05'];
 async function gateHash(e, p) { const d = new TextEncoder().encode(GATE_SALT + e.trim().toLowerCase() + '|' + p.replace(/\D/g, '').slice(-4)); const b = await crypto.subtle.digest('SHA-256', d); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 async function gateList() { if (GATE_MODE === 'owner') return GATE_OWNER; try { const j = await fetch('access.json?t=' + Date.now()).then(r => r.json()); return (j.ok || []).concat(GATE_OWNER); } catch (e) { return GATE_OWNER; } }
-function gateOpen() { document.body.classList.remove('locked'); document.getElementById('gate').style.display = 'none'; window.dispatchEvent(new Event('resize')); }
+function gateOpen() { document.body.classList.remove('locked'); document.getElementById('gate').style.display = 'none'; window.dispatchEvent(new Event('resize')); if (GATE_MODE === 'owner') gateFlag(); }
+async function gateFlag() {
+  try {
+    const j = await fetch('access.json?t=' + Date.now()).then(r => r.json()), n = +j.pending || 0; if (!n) return;
+    const a = document.createElement('a');
+    a.href = 'https://docs.google.com/spreadsheets/d/1iJRT0iP4zUCWNMtYhaq6cDdiLjWgmpdr-4FDBYVmcJ4/edit'; a.target = '_blank';
+    a.style.cssText = 'display:block;background:#b91c1c;color:#fff;text-align:center;font-weight:800;padding:10px;font-size:14px;text-decoration:none';
+    a.textContent = `🚩 ${n} ${n === 1 ? 'طلب دخول' : 'طلبات دخول'} من المتدربات بانتظار موافقتك، اضغطي هنا`;
+    document.body.insertBefore(a, document.body.querySelector('header') || document.body.firstChild);
+  } catch (e) {}
+}
 (async () => {
   const g = document.getElementById('gate'), L = await gateList(); let k = ''; try { k = localStorage.getItem('radar_key') || ''; } catch (e) {}
   if (k && L.includes(k)) return gateOpen();
