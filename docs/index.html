@@ -149,6 +149,54 @@
 </style>
 </head>
 <body>
+<script>document.body.classList.add('locked');</script>
+<style>
+  body.locked > *:not(#gate):not(script):not(style) { display:none !important; }
+  #gate { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:linear-gradient(160deg,#1F3864,#0f1f3d); box-sizing:border-box; }
+  #gate .box { background:#fff; border-radius:18px; padding:22px 18px; width:100%; max-width:380px; text-align:center; }
+  #gate h2 { margin:6px 0 2px; color:#1F3864; font-size:20px; } #gate .sub { color:#6b7280; font-size:13px; margin-bottom:14px; }
+  #gate input { width:100%; box-sizing:border-box; font:inherit; font-size:15px; padding:11px 12px; border:1px solid #d1d5db; border-radius:12px; margin:5px 0; text-align:right; }
+  #gate input[type=email], #gate input[type=tel] { direction:ltr; }
+  #gate button { width:100%; font:inherit; font-weight:800; font-size:15px; padding:11px; border-radius:12px; border:0; background:#1F3864; color:#fff; margin-top:8px; cursor:pointer; }
+  #gate button.lt { background:#F2C94C; color:#1F3864; }
+  #gate .err { color:#b91c1c; font-size:13px; min-height:18px; margin-top:6px; } #gate .small { font-size:12.5px; color:#6b7280; line-height:1.7; }
+  #gate hr { border:0; border-top:1px solid #eef0f3; margin:16px 0 10px; }
+</style>
+<div id="gate" style="display:none"><div class="box">
+  <img src="logo.png" alt="" style="height:54px">
+  <h2>رادار بثينة للفرص</h2><div class="sub" id="g-sub">مرحلة Invest · ماراثون أول ١٠٠ ألف ﷼</div>
+  <input type="email" id="g-email" placeholder="الإيميل" autocomplete="email">
+  <input type="tel" id="g-phone" placeholder="رقم الجوال" autocomplete="tel" inputmode="numeric">
+  <button id="g-in">دخول</button><div class="err" id="g-err"></div>
+  <div id="g-reg"><hr><div class="small">أول مرة؟ أو ما عندك موافقة؟ اكتبي اسمك، واضغطي «اطلبي الموافقة». يفتح لك إيميل جاهز، أرسليه. وبعد موافقة بثينة ادخلي بنفس الإيميل والجوال.</div>
+  <input type="text" id="g-name" placeholder="الاسم الكامل"><button class="lt" id="g-req">اطلبي الموافقة</button></div>
+</div></div>
+<script>
+const GATE_MODE = 'owner', GATE_SALT = 'radar-bth-2026|', GATE_OWNER = ['ad8567b8d3cd01c27df2b2f8164f76a95adcc7b2dbcc17d912fbc0eb34e8ae05'];
+async function gateHash(e, p) { const d = new TextEncoder().encode(GATE_SALT + e.trim().toLowerCase() + '|' + p.replace(/\D/g, '').slice(-4)); const b = await crypto.subtle.digest('SHA-256', d); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function gateList() { if (GATE_MODE === 'owner') return GATE_OWNER; try { const j = await fetch('access.json?t=' + Date.now()).then(r => r.json()); return (j.ok || []).concat(GATE_OWNER); } catch (e) { return GATE_OWNER; } }
+function gateOpen() { document.body.classList.remove('locked'); document.getElementById('gate').style.display = 'none'; window.dispatchEvent(new Event('resize')); }
+(async () => {
+  const g = document.getElementById('gate'), L = await gateList(); let k = ''; try { k = localStorage.getItem('radar_key') || ''; } catch (e) {}
+  if (k && L.includes(k)) return gateOpen();
+  g.style.display = 'flex';
+  if (GATE_MODE === 'owner') { document.getElementById('g-reg').style.display = 'none'; document.getElementById('g-phone').placeholder = 'الرمز'; }
+  document.getElementById('g-in').onclick = async () => {
+    const e = document.getElementById('g-email').value, p = document.getElementById('g-phone').value, err = document.getElementById('g-err');
+    if (!e.includes('@') || p.replace(/\D/g, '').length < 4) { err.textContent = 'اكتبي الإيميل ورقم الجوال كامل.'; return; }
+    const h = await gateHash(e, p), L2 = await gateList();
+    if (L2.includes(h)) { try { localStorage.setItem('radar_key', h); } catch (x) {} gateOpen(); }
+    else err.textContent = GATE_MODE === 'owner' ? 'البيانات غير صحيحة.' : 'ما لقينا موافقة على هالبيانات. إذا طلبتي قبل، انتظري موافقة بثينة، أو اطلبي تحت.';
+  };
+  document.getElementById('g-req').onclick = () => {
+    const n = document.getElementById('g-name').value.trim(), e = document.getElementById('g-email').value.trim(), p = document.getElementById('g-phone').value.trim(), err = document.getElementById('g-err');
+    if (!n || !e.includes('@') || p.replace(/\D/g, '').length < 9) { err.textContent = 'اكتبي اسمك وإيميلك ورقم جوالك كامل فوق، بعدين اطلبي.'; return; }
+    const body = `طلب دخول رادار بثينة للفرص\nالاسم: ${n}\nالإيميل: ${e}\nالجوال: ${p}`;
+    location.href = 'mailto:buthainahalmajed@gmail.com?subject=' + encodeURIComponent('طلب دخول رادار بثينة') + '&body=' + encodeURIComponent(body);
+    err.style.color = '#15803d'; err.textContent = 'بعد ما ترسلين الإيميل، طلبك يوصل لبثينة. ادخلي بنفس البيانات بعد الموافقة.';
+  };
+})();
+</script>
 <header>
   <div class="hd"><div><h1>📡 رادار بثينة للفرص</h1><div class="sub" style="opacity:.95;font-weight:700">مرحلة Invest · ماراثون أول ١٠٠ ألف ﷼</div><div class="sub" id="updated">جاري التحميل…</div>
     <div class="fs"><span>حجم الخط</span><button id="fs-dn" aria-label="تصغير الخط">أ−</button><button id="fs-up" aria-label="تكبير الخط">أ+</button><button id="guide-btn" aria-label="فيديو الشرح" title="كيف أستخدم الرادار؟">🎬</button></div></div>

@@ -1,0 +1,18 @@
+name: صفحة المتدربات
+on:
+  push:
+    paths: ['docs/index.html', 'radar/build_trainee.py']
+  workflow_dispatch:
+concurrency: radar
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 radar/build_trainee.py
+      - run: |
+          git config user.name "radar-bot"; git config user.email "radar-bot@users.noreply.github.com"
+          git add docs/marathon.html
+          git diff --cached --quiet || (git commit -m "تحديث صفحة المتدربات" && git pull --rebase -q && git push)
