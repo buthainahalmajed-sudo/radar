@@ -168,42 +168,26 @@
   <input type="email" id="g-email" placeholder="الإيميل" autocomplete="email">
   <input type="tel" id="g-phone" placeholder="رقم الجوال" autocomplete="tel" inputmode="numeric">
   <button id="g-in">دخول</button><div class="err" id="g-err"></div>
-  <div id="g-reg"><hr><div class="small">أول مرة؟ أو ما عندك موافقة؟ اكتبي اسمك، واضغطي «اطلبي الموافقة». يفتح لك إيميل جاهز، أرسليه. وبعد موافقة بثينة ادخلي بنفس الإيميل والجوال.</div>
-  <input type="text" id="g-name" placeholder="الاسم الكامل"><button class="lt" id="g-req">اطلبي الموافقة</button></div>
+  <div class="small" id="g-help" style="margin-top:10px">ادخلي بنفس الإيميل اللي سجلتي فيه في ماراثون أول ١٠٠ ألف ﷼.</div>
+
 </div></div>
 <script>
 const GATE_MODE = 'owner', GATE_SALT = 'radar-bth-2026|', GATE_OWNER = ['ad8567b8d3cd01c27df2b2f8164f76a95adcc7b2dbcc17d912fbc0eb34e8ae05'];
-async function gateHash(e, p) { const d = new TextEncoder().encode(GATE_SALT + e.trim().toLowerCase() + '|' + p.replace(/\D/g, '').slice(-4)); const b = await crypto.subtle.digest('SHA-256', d); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function gateHash(e, p) { const d = new TextEncoder().encode(GATE_SALT + e.trim().toLowerCase() + (p === null ? '' : '|' + p.replace(/\D/g, '').slice(-4))); const b = await crypto.subtle.digest('SHA-256', d); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 async function gateList() { if (GATE_MODE === 'owner') return GATE_OWNER; try { const j = await fetch('access.json?t=' + Date.now()).then(r => r.json()); return (j.ok || []).concat(GATE_OWNER); } catch (e) { return GATE_OWNER; } }
-function gateOpen() { document.body.classList.remove('locked'); document.getElementById('gate').style.display = 'none'; window.dispatchEvent(new Event('resize')); if (GATE_MODE === 'owner') gateFlag(); }
-async function gateFlag() {
-  try {
-    const j = await fetch('access.json?t=' + Date.now()).then(r => r.json()), n = +j.pending || 0; if (!n) return;
-    const a = document.createElement('a');
-    a.href = 'https://docs.google.com/spreadsheets/d/1iJRT0iP4zUCWNMtYhaq6cDdiLjWgmpdr-4FDBYVmcJ4/edit'; a.target = '_blank';
-    a.style.cssText = 'display:block;background:#b91c1c;color:#fff;text-align:center;font-weight:800;padding:10px;font-size:14px;text-decoration:none';
-    a.textContent = `🚩 ${n} ${n === 1 ? 'طلب دخول' : 'طلبات دخول'} من المتدربات بانتظار موافقتك، اضغطي هنا`;
-    document.body.insertBefore(a, document.body.querySelector('header') || document.body.firstChild);
-  } catch (e) {}
-}
+function gateOpen() { document.body.classList.remove('locked'); document.getElementById('gate').style.display = 'none'; window.dispatchEvent(new Event('resize')); }
 (async () => {
   const g = document.getElementById('gate'), L = await gateList(); let k = ''; try { k = localStorage.getItem('radar_key') || ''; } catch (e) {}
   if (k && L.includes(k)) return gateOpen();
   g.style.display = 'flex';
-  if (GATE_MODE === 'owner') { document.getElementById('g-reg').style.display = 'none'; document.getElementById('g-phone').placeholder = 'الرمز'; }
+  const ph = document.getElementById('g-phone');
+  if (GATE_MODE === 'owner') { ph.placeholder = 'الرمز'; document.getElementById('g-help').style.display = 'none'; } else ph.style.display = 'none';
   document.getElementById('g-in').onclick = async () => {
-    const e = document.getElementById('g-email').value, p = document.getElementById('g-phone').value, err = document.getElementById('g-err');
-    if (!e.includes('@') || p.replace(/\D/g, '').length < 4) { err.textContent = 'اكتبي الإيميل ورقم الجوال كامل.'; return; }
+    const e = document.getElementById('g-email').value, err = document.getElementById('g-err'), p = GATE_MODE === 'owner' ? ph.value : null;
+    if (!e.includes('@') || (p !== null && p.replace(/\D/g, '').length < 4)) { err.textContent = GATE_MODE === 'owner' ? 'اكتبي الإيميل والرمز.' : 'اكتبي إيميلك كامل.'; return; }
     const h = await gateHash(e, p), L2 = await gateList();
     if (L2.includes(h)) { try { localStorage.setItem('radar_key', h); } catch (x) {} gateOpen(); }
-    else err.textContent = GATE_MODE === 'owner' ? 'البيانات غير صحيحة.' : 'ما لقينا موافقة على هالبيانات. إذا طلبتي قبل، انتظري موافقة بثينة، أو اطلبي تحت.';
-  };
-  document.getElementById('g-req').onclick = () => {
-    const n = document.getElementById('g-name').value.trim(), e = document.getElementById('g-email').value.trim(), p = document.getElementById('g-phone').value.trim(), err = document.getElementById('g-err');
-    if (!n || !e.includes('@') || p.replace(/\D/g, '').length < 9) { err.textContent = 'اكتبي اسمك وإيميلك ورقم جوالك كامل فوق، بعدين اطلبي.'; return; }
-    const body = `طلب دخول رادار بثينة للفرص\nالاسم: ${n}\nالإيميل: ${e}\nالجوال: ${p}`;
-    location.href = 'mailto:buthainahalmajed@gmail.com?subject=' + encodeURIComponent('طلب دخول رادار بثينة') + '&body=' + encodeURIComponent(body);
-    err.style.color = '#15803d'; err.textContent = 'بعد ما ترسلين الإيميل، طلبك يوصل لبثينة. ادخلي بنفس البيانات بعد الموافقة.';
+    else err.textContent = GATE_MODE === 'owner' ? 'البيانات غير صحيحة.' : 'هالإيميل مو مسجل في الماراثون. جربي الإيميل اللي سجلتي فيه، أو تواصلي مع بثينة.';
   };
 })();
 </script>
