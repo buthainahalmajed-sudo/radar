@@ -168,6 +168,7 @@
   <input type="email" id="g-email" placeholder="الإيميل" autocomplete="email">
   <input type="tel" id="g-phone" placeholder="رقم الجوال" autocomplete="tel" inputmode="numeric">
   <button id="g-in">دخول</button><div class="err" id="g-err"></div>
+  <a id="g-wa" target="_blank" rel="noopener" style="display:none;margin-top:10px;background:#25D366;color:#fff;border-radius:12px;padding:11px;font-weight:800;text-decoration:none">💬 راسلي الدعم على الواتساب</a>
   <div class="small" id="g-help" style="margin-top:10px">ادخلي بنفس الإيميل اللي سجلتي فيه في ماراثون أول ١٠٠ ألف ﷼.</div>
 
 </div></div>
@@ -187,7 +188,8 @@ function gateOpen() { document.body.classList.remove('locked'); document.getElem
     if (!e.includes('@') || (p !== null && p.replace(/\D/g, '').length < 4)) { err.textContent = GATE_MODE === 'owner' ? 'اكتبي الإيميل والرمز.' : 'اكتبي إيميلك كامل.'; return; }
     const h = await gateHash(e, p), L2 = await gateList();
     if (L2.includes(h)) { try { localStorage.setItem('radar_key', h); } catch (x) {} gateOpen(); }
-    else err.textContent = GATE_MODE === 'owner' ? 'البيانات غير صحيحة.' : 'هالإيميل مو مسجل في الماراثون. جربي الإيميل اللي سجلتي فيه، أو تواصلي مع بثينة.';
+    else if (GATE_MODE === 'owner') err.textContent = 'البيانات غير صحيحة.';
+    else { err.textContent = 'هالإيميل مو مسجل في الماراثون. جربي الإيميل اللي سجلتي فيه، أو راسلي الدعم.'; document.getElementById('g-wa').style.display = 'block'; document.getElementById('g-wa').href = 'https://wa.me/966562257721?text=' + encodeURIComponent('طلب دخول رادار بثينة للفرص\nإيميلي: ' + e.trim() + '\nاسمي: '); }
   };
 })();
 </script>
