@@ -169,20 +169,23 @@
   <input type="tel" id="g-phone" placeholder="رقم الجوال" autocomplete="tel" inputmode="numeric">
   <button id="g-in">دخول</button><div class="err" id="g-err"></div>
   <a id="g-wa" target="_blank" rel="noopener" style="display:none;margin-top:10px;background:#25D366;color:#fff;border-radius:12px;padding:11px;font-weight:800;text-decoration:none">💬 راسلي الدعم على الواتساب</a>
+  <a id="g-forgot" href="https://claude.ai/artifact/FsPriWkg5Dcbkd5L9ChaxV" target="_blank" rel="noopener" style="display:none;margin-top:12px;font-size:13.5px;color:#1F3864;font-weight:700">نسيتي الرمز؟ افتحي صفحة «رسائل تحتاج ردك» ← «🔑 دخول الرادار» ← «افتحي رادارك»</a>
   <div class="small" id="g-help" style="margin-top:10px">ادخلي بنفس الإيميل اللي سجلتي فيه في ماراثون أول ١٠٠ ألف ﷼.</div>
 
 </div></div>
 <script>
-const GATE_MODE = 'trainee', GATE_SALT = 'radar-bth-2026|', GATE_OWNER = ['ad8567b8d3cd01c27df2b2f8164f76a95adcc7b2dbcc17d912fbc0eb34e8ae05'];
+const GATE_MODE = 'trainee', GATE_SALT = 'radar-bth-2026|', GATE_OWNER = ['ad8567b8d3cd01c27df2b2f8164f76a95adcc7b2dbcc17d912fbc0eb34e8ae05', '9b336388e5efd71ee37a78bd87fd372bc4cdb76c27de1b824bec2bab4a76fb5b'];
 async function gateHash(e, p) { const d = new TextEncoder().encode(GATE_SALT + e.trim().toLowerCase() + (p === null ? '' : '|' + p.replace(/\D/g, '').slice(-4))); const b = await crypto.subtle.digest('SHA-256', d); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 async function gateList() { if (GATE_MODE === 'owner') return GATE_OWNER; try { const j = await fetch('access.json?t=' + Date.now()).then(r => r.json()); return (j.ok || []).concat(GATE_OWNER); } catch (e) { return GATE_OWNER; } }
 function gateOpen() { document.body.classList.remove('locked'); document.getElementById('gate').style.display = 'none'; window.dispatchEvent(new Event('resize')); }
 (async () => {
   const g = document.getElementById('gate'), L = await gateList(); let k = ''; try { k = localStorage.getItem('radar_key') || ''; } catch (e) {}
+  const mk = (location.hash.match(/^#k=([\w-]{10,})/) || [])[1];
+  if (mk) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(GATE_SALT + 'link|' + mk)); const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); history.replaceState(null, '', location.pathname); if (GATE_OWNER.includes(h)) { try { localStorage.setItem('radar_key', h); } catch (x) {} return gateOpen(); } }
   if (k && L.includes(k)) return gateOpen();
   g.style.display = 'flex';
   const ph = document.getElementById('g-phone');
-  if (GATE_MODE === 'owner') { ph.placeholder = 'الرمز'; document.getElementById('g-help').style.display = 'none'; } else ph.style.display = 'none';
+  if (GATE_MODE === 'owner') { ph.placeholder = 'الرمز'; document.getElementById('g-help').style.display = 'none'; document.getElementById('g-forgot').style.display = 'block'; } else ph.style.display = 'none';
   document.getElementById('g-in').onclick = async () => {
     const e = document.getElementById('g-email').value, err = document.getElementById('g-err'), p = GATE_MODE === 'owner' ? ph.value : null;
     if (!e.includes('@') || (p !== null && p.replace(/\D/g, '').length < 4)) { err.textContent = GATE_MODE === 'owner' ? 'اكتبي الإيميل والرمز.' : 'اكتبي إيميلك كامل.'; return; }
