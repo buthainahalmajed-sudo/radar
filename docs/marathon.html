@@ -252,7 +252,7 @@ async function traineeGate() {
       if (mode !== 'new' && !(await approved(e))) return notReg(e);
       if (mode === 'in') {
         const { data, error } = await SB.auth.signInWithPassword({ email: e, password: p });
-        if (error) return say(/confirm/i.test(error.message) ? 'أكدي إيميلك من الرابط اللي وصلك أول.' : 'الإيميل أو كلمة المرور غلط. أول مرة تدخلين؟ اضغطي «أول مرة؟ أنشئي كلمة مرور».');
+        if (error) return say(/confirm/i.test(error.message) ? 'أكدي إيميلك من الرابط اللي وصلك أول.' : 'الإيميل أو كلمة المرور غلط. أول مرة تدخلين؟ اضغطي «أول مرة؟».');
         return enter(data.user);
       }
       if (mode === 'up') {
