@@ -220,7 +220,7 @@ async function traineeGate() {
   let mode = 'in';
   const setMode = m => {
     mode = m; err.textContent = ''; err.style.color = ''; $g('ga-wa').style.display = 'none';
-    $g('ga-tabs').querySelectorAll('button').forEach(b => b.className = b.dataset.m === m ? '' : 'lt');
+    $g('ga-tabs').querySelectorAll('button').forEach(b => { const on = b.dataset.m === m; b.style.background = on ? '#1F3864' : '#eef0f3'; b.style.color = on ? '#fff' : '#6b7280'; });
     $g('ga-tabs').style.display = m === 'new' ? 'none' : 'flex';
     $g('ga-email').style.display = m === 'new' ? 'none' : '';
     $g('ga-pw').style.display = m === 'forgot' ? 'none' : '';
