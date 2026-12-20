@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-17 20:59",
- "mode": "close",
+ "updated": "2026-12-20 15:56",
+ "mode": "live",
  "rules": {
   "min_value_sar": 5000000,
   "breakout_lookback": 20,
@@ -12,6 +12,70 @@
   "rr": 2.0
  },
  "signals": [
+  {
+   "code": "6015",
+   "price": 2.69,
+   "rsi": 54.3,
+   "vol_ratio": 0.63,
+   "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:6015",
+   "type": "ارتداد",
+   "level": 2.58,
+   "entry": 2.69,
+   "stop": 2.56,
+   "target": 2.95,
+   "why": "اتجاه صاعد، ونزل لمتوسط ٥٠ (2.58) وارتد منه",
+   "date": "2026-12-20",
+   "status": "مبدئي",
+   "time": "15:56"
+  },
+  {
+   "code": "6018",
+   "price": 8.32,
+   "rsi": 45.6,
+   "vol_ratio": 0.49,
+   "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:6018",
+   "type": "ارتداد",
+   "level": 8.26,
+   "entry": 8.32,
+   "stop": 7.76,
+   "target": 9.44,
+   "why": "اتجاه صاعد، ونزل لمتوسط ٥٠ (8.26) وارتد منه",
+   "date": "2026-12-20",
+   "status": "مبدئي",
+   "time": "15:56"
+  },
+  {
+   "code": "2130",
+   "price": 15.45,
+   "rsi": 54.4,
+   "vol_ratio": 2.03,
+   "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:2130",
+   "type": "ارتداد",
+   "level": 15.1,
+   "entry": 15.45,
+   "stop": 14.24,
+   "target": 17.87,
+   "why": "اتجاه صاعد، ونزل لمتوسط ٥٠ (15.10) وارتد منه",
+   "date": "2026-12-20",
+   "status": "مبدئي",
+   "time": "15:56"
+  },
+  {
+   "code": "6050",
+   "price": 58.9,
+   "rsi": 64.6,
+   "vol_ratio": 4.73,
+   "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:6050",
+   "type": "اختراق",
+   "level": 56.1,
+   "entry": 58.9,
+   "stop": 53.94,
+   "target": 68.82,
+   "why": "اتجاه صاعد (فوق متوسط ٥٠ و٢٠٠)، واخترق مقاومة 56.10 بحجم 4.7× المتوسط",
+   "date": "2026-12-20",
+   "status": "مبدئي",
+   "time": "15:56"
+  },
   {
    "code": "7200",
    "price": 283.0,
@@ -26,7 +90,8 @@
    "why": "اتجاه صاعد، ونزل لمتوسط ٥٠ (272.00) وارتد منه",
    "date": "2026-12-17",
    "status": "مؤكد",
-   "time": "16:51"
+   "time": "16:51",
+   "now": 287.2
   },
   {
    "code": "7211",
@@ -43,7 +108,7 @@
    "date": "2026-12-15",
    "status": "مؤكد",
    "time": "13:13",
-   "now": 30.96
+   "now": 30.58
   },
   {
    "code": "2381",
@@ -77,7 +142,7 @@
    "date": "2026-12-13",
    "status": "مبدئي",
    "time": "10:58",
-   "now": 14.63
+   "now": 15.45
   },
   {
    "code": "4250",
@@ -94,7 +159,7 @@
    "date": "2026-12-08",
    "status": "مبدئي",
    "time": "18:58",
-   "now": 17.39
+   "now": 17.85
   },
   {
    "code": "2381",
@@ -145,7 +210,7 @@
    "date": "2026-12-07",
    "status": "مبدئي",
    "time": "23:17",
-   "now": 17.39
+   "now": 17.85
   },
   {
    "code": "7200",
@@ -162,7 +227,7 @@
    "date": "2026-12-07",
    "status": "مبدئي",
    "time": "23:17",
-   "now": 283.0
+   "now": 287.2
   },
   {
    "code": "2190",
@@ -196,7 +261,7 @@
    "date": "2026-12-07",
    "status": "مبدئي",
    "time": "23:17",
-   "now": 30.96
+   "now": 30.58
   },
   {
    "code": "2110",
@@ -230,7 +295,7 @@
    "date": "2026-12-06",
    "status": "مؤكد",
    "time": "18:59",
-   "now": 30.96
+   "now": 30.58
   },
   {
    "code": "6050",
@@ -247,17 +312,44 @@
    "date": "2026-12-06",
    "status": "مؤكد",
    "time": "18:59",
-   "now": 53.55
+   "now": 58.9
   }
  ],
- "candidates": [],
+ "candidates": [
+  {
+   "code": "4250",
+   "price": 17.85,
+   "rsi": 65.0,
+   "vol_ratio": 0.99,
+   "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:4250",
+   "level": 18.15,
+   "gap_pct": 1.7,
+   "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
+  },
+  {
+   "code": "4300",
+   "price": 20.21,
+   "rsi": 57.3,
+   "vol_ratio": 0.41,
+   "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:4300",
+   "level": 20.68,
+   "gap_pct": 2.3,
+   "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
+  },
+  {
+   "code": "7200",
+   "price": 287.2,
+   "rsi": 59.6,
+   "vol_ratio": 0.66,
+   "chart": "https://www.tradingview.com/chart/?symbol=TADAWUL:7200",
+   "level": 295.0,
+   "gap_pct": 2.7,
+   "why": "اتجاه صاعد وقريب من المقاومة، ننتظر اختراق بحجم"
+  }
+ ],
  "holding_alerts": {
-  "da7707e87f67:2026-12-17": true,
-  "10a7d19d0463:2026-12-17": true,
-  "61fe37c4ef69:2026-12-17": true,
-  "eb25d7c081af:2026-12-17": true,
-  "3d2ed6ab9147:2026-12-17": true,
-  "ebbcb9a25a51:2026-12-17": true,
-  "bb65359f1330:2026-12-17": true
+  "49d8c3c31b4b:2026-12-20": true,
+  "551d4fa90faf:2026-12-20": true,
+  "03aef4b95407:2026-12-20": true
  }
 }
