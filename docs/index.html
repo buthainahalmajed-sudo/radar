@@ -192,7 +192,7 @@ async function syncPull() {
     else { if (prev && prev !== SBU.id) SYNC.forEach(k => localStorage.removeItem(k)); await syncPush(); }
     localStorage.setItem('radar_uid', SBU.id);
   } catch (e) {}
-  const S = Storage.prototype, si = S.setItem, ri = S.removeItem, kick = k => { if (SYNC.includes(k)) { clearTimeout(syncT); syncT = setTimeout(syncPush, 1200); } };
+  const S = Storage.prototype, si = S.setItem, ri = S.removeItem, kick = k => { if (SYNC.includes(k)) { clearTimeout(syncT); syncT = setTimeout(() => { const q = syncPush(); if (q) q.then(() => {}, () => {}); }, 1200); } };
   S.setItem = function (k, v) { si.call(this, k, v); if (this === localStorage) kick(k); };
   S.removeItem = function (k) { ri.call(this, k); if (this === localStorage) kick(k); };
   try { if (typeof renderMine === 'function') renderMine(); if (typeof renderCalc === 'function') renderCalc(); } catch (e) {}
@@ -207,7 +207,7 @@ function userBar() {
 async function traineeGate() {
   const g = document.getElementById('gate'), box = g.querySelector('.box');
   box.innerHTML = `<img src="logo.png" alt="" style="height:54px"><h2>رادار بثينة للفرص</h2><div class="sub">مرحلة Invest · ماراثون أول ١٠٠ ألف ﷼</div>
-  <div id="ga-tabs" style="display:flex;gap:6px;margin-bottom:6px"><button data-m="in">دخول</button><button data-m="up" class="lt">أول مرة؟ أنشئي كلمة مرور</button></div>
+  <div id="ga-tabs" style="display:flex;gap:6px;margin-bottom:6px"><button data-m="in" style="font-size:13.5px;padding:9px">دخول</button><button data-m="up" class="lt" style="font-size:13.5px;padding:9px">أول مرة؟</button></div>
   <div id="ga-title" class="small" style="font-weight:700;color:#1F3864;margin:4px 0"></div>
   <input type="email" id="ga-email" placeholder="إيميلك اللي سجلتي فيه في الماراثون" autocomplete="email">
   <input type="password" id="ga-pw" placeholder="كلمة المرور" autocomplete="current-password">
