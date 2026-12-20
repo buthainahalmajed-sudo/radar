@@ -241,9 +241,6 @@ async function traineeGate() {
   try { await sbLoad(); SB = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { g.style.display = 'flex'; say('ما قدرت أتصل. تأكدي من الإنترنت وحدّثي الصفحة.'); return; }
   let recovering = /type=recovery/.test(location.hash);
   SB.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') { recovering = true; g.style.display = 'flex'; document.body.classList.add('locked'); setMode('new'); } });
-  const { data: { session } } = await SB.auth.getSession();
-  if (session && !recovering) return enter(session.user);
-  g.style.display = 'flex'; if (recovering) setMode('new');
   $g('ga-go').onclick = async () => {
     const e = $g('ga-email').value.trim().toLowerCase(), p = $g('ga-pw').value, p2 = $g('ga-pw2').value, btn = $g('ga-go');
     if (mode !== 'new' && !e.includes('@')) return say('اكتبي إيميلك كامل.');
@@ -278,6 +275,9 @@ async function traineeGate() {
       }
     } finally { btn.disabled = false; }
   };
+  const { data: { session } } = await SB.auth.getSession();
+  if (session && !recovering) return enter(session.user);
+  g.style.display = 'flex'; if (recovering) setMode('new');
 }
 (async () => {
   if (GATE_MODE === 'trainee') return traineeGate();
