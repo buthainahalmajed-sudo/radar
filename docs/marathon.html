@@ -178,7 +178,109 @@ const GATE_MODE = 'trainee', GATE_SALT = 'radar-bth-2026|', GATE_OWNER = ['ad856
 async function gateHash(e, p) { const d = new TextEncoder().encode(GATE_SALT + e.trim().toLowerCase() + (p === null ? '' : '|' + p.replace(/\D/g, '').slice(-4))); const b = await crypto.subtle.digest('SHA-256', d); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 async function gateList() { if (GATE_MODE === 'owner') return GATE_OWNER; try { const j = await fetch('access.json?t=' + Date.now()).then(r => r.json()); return (j.ok || []).concat(GATE_OWNER); } catch (e) { return GATE_OWNER; } }
 function gateOpen() { document.body.classList.remove('locked'); document.getElementById('gate').style.display = 'none'; window.dispatchEvent(new Event('resize')); }
+const SB_URL = 'https://hajmeqjpgqhgnxsnquei.supabase.co', SB_KEY = 'sb_publishable_Js-RTAQQ5s488Xq8VlmDzg_DMXEcTHw', SYNC = ['radar_hold', 'radar_cap', 'radar_peak'];
+let SB = null, SBU = null, syncT = 0;
+const WA = e => 'https://wa.me/966562257721?text=' + encodeURIComponent('طلب دخول رادار بثينة للفرص\nإيميلي: ' + (e || '').trim() + '\nاسمي: ');
+async function approved(e) { const L = await gateList(); return L.includes(await gateHash(e, null)); }
+function sbLoad() { return window.supabase ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+function syncPush() { if (!SBU) return; const d = {}; SYNC.forEach(k => { const v = localStorage.getItem(k); if (v != null) d[k] = v; }); return SB.from('radar_user_data').upsert({ user_id: SBU.id, data: d, updated_at: new Date().toISOString() }); }
+async function syncPull() {
+  try {
+    const { data } = await SB.from('radar_user_data').select('data').eq('user_id', SBU.id).maybeSingle();
+    const prev = localStorage.getItem('radar_uid');
+    if (data && data.data) SYNC.forEach(k => { const v = data.data[k]; if (v != null) localStorage.setItem(k, v); else localStorage.removeItem(k); });
+    else { if (prev && prev !== SBU.id) SYNC.forEach(k => localStorage.removeItem(k)); await syncPush(); }
+    localStorage.setItem('radar_uid', SBU.id);
+  } catch (e) {}
+  const S = Storage.prototype, si = S.setItem, ri = S.removeItem, kick = k => { if (SYNC.includes(k)) { clearTimeout(syncT); syncT = setTimeout(syncPush, 1200); } };
+  S.setItem = function (k, v) { si.call(this, k, v); if (this === localStorage) kick(k); };
+  S.removeItem = function (k) { ri.call(this, k); if (this === localStorage) kick(k); };
+  try { if (typeof renderMine === 'function') renderMine(); if (typeof renderCalc === 'function') renderCalc(); } catch (e) {}
+}
+function userBar() {
+  const h = document.querySelector('header .hd > div'); if (!h || document.getElementById('g-user')) return;
+  const d = document.createElement('div'); d.id = 'g-user'; d.className = 'sub'; d.style.cssText = 'margin-top:4px;font-size:12.5px';
+  d.innerHTML = '👤 <bdi></bdi> · <a href="#" style="color:#F2C94C;font-weight:700">خروج</a>'; d.querySelector('bdi').textContent = SBU.email;
+  d.querySelector('a').onclick = async ev => { ev.preventDefault(); clearTimeout(syncT); await syncPush(); await SB.auth.signOut(); SYNC.concat('radar_uid').forEach(k => Storage.prototype.removeItem.call(localStorage, k)); location.reload(); };
+  h.appendChild(d);
+}
+async function traineeGate() {
+  const g = document.getElementById('gate'), box = g.querySelector('.box');
+  box.innerHTML = `<img src="logo.png" alt="" style="height:54px"><h2>رادار بثينة للفرص</h2><div class="sub">مرحلة Invest · ماراثون أول ١٠٠ ألف ﷼</div>
+  <div id="ga-tabs" style="display:flex;gap:6px;margin-bottom:6px"><button data-m="in">دخول</button><button data-m="up" class="lt">أول مرة؟ أنشئي كلمة مرور</button></div>
+  <div id="ga-title" class="small" style="font-weight:700;color:#1F3864;margin:4px 0"></div>
+  <input type="email" id="ga-email" placeholder="إيميلك اللي سجلتي فيه في الماراثون" autocomplete="email">
+  <input type="password" id="ga-pw" placeholder="كلمة المرور" autocomplete="current-password">
+  <input type="password" id="ga-pw2" placeholder="اكتبي كلمة المرور مرة ثانية" autocomplete="new-password">
+  <button id="ga-go"></button><div class="err" id="ga-err"></div>
+  <a href="#" id="ga-forgot" style="display:block;margin-top:8px;font-size:13.5px;color:#1F3864;font-weight:700">نسيتي كلمة المرور؟</a>
+  <a id="ga-wa" target="_blank" rel="noopener" style="display:none;margin-top:10px;background:#25D366;color:#fff;border-radius:12px;padding:11px;font-weight:800;text-decoration:none">💬 راسلي الدعم على الواتساب</a>`;
+  const $g = id => document.getElementById(id), err = $g('ga-err');
+  let mode = 'in';
+  const setMode = m => {
+    mode = m; err.textContent = ''; err.style.color = ''; $g('ga-wa').style.display = 'none';
+    $g('ga-tabs').querySelectorAll('button').forEach(b => b.className = b.dataset.m === m ? '' : 'lt');
+    $g('ga-tabs').style.display = m === 'new' ? 'none' : 'flex';
+    $g('ga-email').style.display = m === 'new' ? 'none' : '';
+    $g('ga-pw').style.display = m === 'forgot' ? 'none' : '';
+    $g('ga-pw2').style.display = (m === 'up' || m === 'new') ? '' : 'none';
+    $g('ga-pw').placeholder = m === 'in' ? 'كلمة المرور' : 'اختاري كلمة مرور (٦ حروف أو أرقام على الأقل)';
+    $g('ga-forgot').style.display = m === 'in' ? 'block' : 'none';
+    $g('ga-title').textContent = { in: '', up: 'أول مرة: اكتبي إيميلك المسجل واختاري كلمة مرور', forgot: 'نكتب إيميلك ونرسل لك رابط تختارين فيه كلمة مرور جديدة', new: 'اختاري كلمة مرور جديدة' }[m];
+    $g('ga-go').textContent = { in: 'دخول', up: 'أنشئي حسابي', forgot: 'أرسلي لي الرابط', new: 'احفظي كلمة المرور' }[m];
+  };
+  $g('ga-tabs').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
+  $g('ga-forgot').onclick = e => { e.preventDefault(); setMode('forgot'); };
+  const say = (t, ok) => { err.textContent = t; err.style.color = ok ? '#15803d' : ''; };
+  const notReg = e => { say('هالإيميل مو مسجل في الماراثون. جربي الإيميل اللي سجلتي فيه، أو راسلي الدعم.'); $g('ga-wa').style.display = 'block'; $g('ga-wa').href = WA(e); };
+  const enter = async u => {
+    if (!(await approved(u.email))) { await SB.auth.signOut(); g.style.display = 'flex'; setMode('in'); say('دخولك للرادار موقوف حاليًا. راسلي الدعم.'); $g('ga-wa').style.display = 'block'; $g('ga-wa').href = WA(u.email); return; }
+    SBU = u; gateOpen(); userBar(); syncPull();
+  };
+  setMode('in');
+  try { await sbLoad(); SB = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { g.style.display = 'flex'; say('ما قدرت أتصل. تأكدي من الإنترنت وحدّثي الصفحة.'); return; }
+  let recovering = /type=recovery/.test(location.hash);
+  SB.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') { recovering = true; g.style.display = 'flex'; document.body.classList.add('locked'); setMode('new'); } });
+  const { data: { session } } = await SB.auth.getSession();
+  if (session && !recovering) return enter(session.user);
+  g.style.display = 'flex'; if (recovering) setMode('new');
+  $g('ga-go').onclick = async () => {
+    const e = $g('ga-email').value.trim().toLowerCase(), p = $g('ga-pw').value, p2 = $g('ga-pw2').value, btn = $g('ga-go');
+    if (mode !== 'new' && !e.includes('@')) return say('اكتبي إيميلك كامل.');
+    if ((mode === 'up' || mode === 'new') && p.length < 6) return say('كلمة المرور لازم ٦ حروف أو أرقام على الأقل.');
+    if ((mode === 'up' || mode === 'new') && p !== p2) return say('كلمتين المرور مو نفس بعض.');
+    if (mode === 'in' && !p) return say('اكتبي كلمة المرور.');
+    btn.disabled = true; say('لحظة…', true);
+    try {
+      if (mode !== 'new' && !(await approved(e))) return notReg(e);
+      if (mode === 'in') {
+        const { data, error } = await SB.auth.signInWithPassword({ email: e, password: p });
+        if (error) return say(/confirm/i.test(error.message) ? 'أكدي إيميلك من الرابط اللي وصلك أول.' : 'الإيميل أو كلمة المرور غلط. أول مرة تدخلين؟ اضغطي «أول مرة؟ أنشئي كلمة مرور».');
+        return enter(data.user);
+      }
+      if (mode === 'up') {
+        const { data, error } = await SB.auth.signUp({ email: e, password: p, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (error) return say(/already|registered/i.test(error.message) ? 'عندك حساب من قبل. ادخلي بكلمة مرورك، أو اضغطي «نسيتي كلمة المرور؟».' : 'ما ضبط: ' + error.message);
+        if (data.user && data.user.identities && !data.user.identities.length) return say('عندك حساب من قبل. ادخلي بكلمة مرورك، أو اضغطي «نسيتي كلمة المرور؟».');
+        if (!data.session) return say('وصلك إيميل تأكيد. افتحيه واضغطي الرابط، وبعدها ادخلي.', true);
+        return enter(data.user);
+      }
+      if (mode === 'forgot') {
+        const { error } = await SB.auth.resetPasswordForEmail(e, { redirectTo: location.origin + location.pathname });
+        if (error) return say(/rate|seconds/i.test(error.message) ? 'انتظري دقيقة وجربي مرة ثانية.' : 'ما ضبط: ' + error.message);
+        return say('أرسلنا لك رابط على إيميلك (شوفي البريد غير الهام بعد). افتحيه واختاري كلمة مرور جديدة.', true);
+      }
+      if (mode === 'new') {
+        const { data, error } = await SB.auth.updateUser({ password: p });
+        if (error) return say('ما ضبط: ' + error.message);
+        history.replaceState(null, '', location.pathname); recovering = false; document.body.classList.remove('locked');
+        return enter(data.user);
+      }
+    } finally { btn.disabled = false; }
+  };
+}
 (async () => {
+  if (GATE_MODE === 'trainee') return traineeGate();
   const g = document.getElementById('gate'), L = await gateList(); let k = ''; try { k = localStorage.getItem('radar_key') || ''; } catch (e) {}
   const mk = (location.hash.match(/^#k=([\w-]{10,})/) || [])[1];
   if (mk) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(GATE_SALT + 'link|' + mk)); const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); history.replaceState(null, '', location.pathname); if (GATE_OWNER.includes(h)) { try { localStorage.setItem('radar_key', h); } catch (x) {} return gateOpen(); } }
