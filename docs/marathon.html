@@ -180,6 +180,7 @@ async function gateList() { if (GATE_MODE === 'owner') return GATE_OWNER; try { 
 function gateOpen() { document.body.classList.remove('locked'); document.getElementById('gate').style.display = 'none'; window.dispatchEvent(new Event('resize')); }
 const SB_URL = 'https://hajmeqjpgqhgnxsnquei.supabase.co', SB_KEY = 'sb_publishable_Js-RTAQQ5s488Xq8VlmDzg_DMXEcTHw', SYNC = ['radar_hold', 'radar_cap', 'radar_peak'];
 let SB = null, SBU = null, syncT = 0;
+function arErr(m) { m = String(m || ''); if (/rate|seconds|too many/i.test(m)) return 'انتظري دقيقة وجربي مرة ثانية.'; if (/fetch|network/i.test(m)) return 'ما قدرت أتصل. تأكدي من الإنترنت وجربي مرة ثانية.'; if (/should be different|same/i.test(m)) return 'اختاري كلمة مرور غير القديمة.'; if (/at least|weak|short/i.test(m)) return 'كلمة المرور ضعيفة. خليها ٨ حروف وأرقام على الأقل.'; if (/expired|invalid.*(link|token)|otp/i.test(m)) return 'الرابط انتهى. اطلبي رابط جديد من «نسيتي كلمة المرور؟».'; if (/session/i.test(m)) return 'الرابط انتهى. اطلبي رابط جديد من «نسيتي كلمة المرور؟».'; return 'صار خطأ. جربي مرة ثانية، وإذا تكرر راسلي الدعم.'; }
 const WA = e => 'https://wa.me/966562257721?text=' + encodeURIComponent('طلب دخول رادار بثينة للفرص\nإيميلي: ' + (e || '').trim() + '\nاسمي: ');
 async function approved(e) { const L = await gateList(); return L.includes(await gateHash(e, null)); }
 function sbLoad() { return window.supabase ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
@@ -252,28 +253,28 @@ async function traineeGate() {
       if (mode !== 'new' && !(await approved(e))) return notReg(e);
       if (mode === 'in') {
         const { data, error } = await SB.auth.signInWithPassword({ email: e, password: p });
-        if (error) return say(/confirm/i.test(error.message) ? 'أكدي إيميلك من الرابط اللي وصلك أول.' : 'الإيميل أو كلمة المرور غلط. أول مرة تدخلين؟ اضغطي «أول مرة؟».');
+        if (error) return say(/fetch|network|rate/i.test(error.message) ? arErr(error.message) : 'الإيميل أو كلمة المرور غلط. أول مرة تدخلين؟ اضغطي «أول مرة؟».');
         return enter(data.user);
       }
       if (mode === 'up') {
         const { data, error } = await SB.auth.signUp({ email: e, password: p, options: { emailRedirectTo: location.origin + location.pathname } });
-        if (error) return say(/already|registered/i.test(error.message) ? 'عندك حساب من قبل. ادخلي بكلمة مرورك، أو اضغطي «نسيتي كلمة المرور؟».' : 'ما ضبط: ' + error.message);
+        if (error) return say(/already|registered/i.test(error.message) ? 'عندك حساب من قبل. ادخلي بكلمة مرورك، أو اضغطي «نسيتي كلمة المرور؟».' : arErr(error.message));
         if (data.user && data.user.identities && !data.user.identities.length) return say('عندك حساب من قبل. ادخلي بكلمة مرورك، أو اضغطي «نسيتي كلمة المرور؟».');
         if (!data.session) return say('وصلك إيميل تأكيد. افتحيه واضغطي الرابط، وبعدها ادخلي.', true);
         return enter(data.user);
       }
       if (mode === 'forgot') {
         const { error } = await SB.auth.resetPasswordForEmail(e, { redirectTo: location.origin + location.pathname });
-        if (error) return say(/rate|seconds/i.test(error.message) ? 'انتظري دقيقة وجربي مرة ثانية.' : 'ما ضبط: ' + error.message);
+        if (error) return say(arErr(error.message));
         return say('أرسلنا لك رابط على إيميلك (شوفي البريد غير الهام بعد). افتحيه واختاري كلمة مرور جديدة.', true);
       }
       if (mode === 'new') {
         const { data, error } = await SB.auth.updateUser({ password: p });
-        if (error) return say('ما ضبط: ' + error.message);
+        if (error) return say(arErr(error.message));
         history.replaceState(null, '', location.pathname); recovering = false; document.body.classList.remove('locked');
         return enter(data.user);
       }
-    } finally { btn.disabled = false; }
+    } catch (x) { say(arErr(x && x.message)); } finally { btn.disabled = false; }
   };
   const { data: { session } } = await SB.auth.getSession();
   if (session && !recovering) return enter(session.user);
