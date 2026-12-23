@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23 17:27",
- "mode": "live",
+ "updated": "2026-12-23 22:12",
+ "mode": "close",
  "rules": {
   "min_value_sar": 5000000,
   "breakout_lookback": 20,
@@ -25,7 +25,7 @@
    "target": 66.66,
    "why": "اتجاه صاعد، ونزل لمتوسط ٥٠ (53.98) وارتد منه",
    "date": "2026-12-23",
-   "status": "مبدئي",
+   "status": "مؤكد",
    "time": "17:27"
   },
   {
