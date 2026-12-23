@@ -7,5 +7,6 @@ s = s.replace('<a href="#stocks" id="t-stocks" class="on">📈 فرص الأسه
 s = s.replace("|| 'stocks';", "|| 'mine';", 1)
 s = s.replace('<main id="p-stocks"', '<main id="p-stocks" data-off="1" style="display:none!important"', 1)
 s = s.replace("['stocks', 'leaders', 'mine', 'plan', 'gold', 'out']", "['leaders', 'mine', 'plan', 'gold', 'out']")
+s = s.replace('<button id="adm-btn" aria-label="دخول المتدربات" title="دخول المتدربات">🔑</button>', '', 1)
 (D / 'marathon.html').write_text(s)
 print('marathon.html built')

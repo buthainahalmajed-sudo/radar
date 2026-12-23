@@ -198,6 +198,7 @@ async function syncPull() {
   S.removeItem = function (k) { ri.call(this, k); if (this === localStorage) kick(k); };
   try { if (typeof renderMine === 'function') renderMine(); if (typeof renderCalc === 'function') renderCalc(); } catch (e) {}
 }
+function devId() { let d = ''; try { d = localStorage.getItem('radar_dev') || ''; if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)); localStorage.setItem('radar_dev', d); } } catch (e) {} return d; }
 function userBar() {
   const h = document.querySelector('header .hd > div'); if (!h || document.getElementById('g-user')) return;
   const d = document.createElement('div'); d.id = 'g-user'; d.className = 'sub'; d.style.cssText = 'margin-top:4px;font-size:12.5px';
@@ -210,12 +211,14 @@ async function traineeGate() {
   box.innerHTML = `<img src="logo.png" alt="" style="height:54px"><h2>رادار بثينة للفرص</h2><div class="sub">مرحلة Invest · ماراثون أول ١٠٠ ألف ﷼</div>
   <div id="ga-tabs" style="display:flex;gap:6px;margin-bottom:6px"><button data-m="in" style="font-size:13.5px;padding:9px">دخول</button><button data-m="up" class="lt" style="font-size:13.5px;padding:9px">أول مرة؟</button></div>
   <div id="ga-title" class="small" style="font-weight:700;color:#1F3864;margin:4px 0"></div>
+  <input type="text" id="ga-name" placeholder="اسمك الكامل" autocomplete="name">
   <input type="email" id="ga-email" placeholder="إيميلك اللي سجلتي فيه في الماراثون" autocomplete="email">
   <input type="password" id="ga-pw" placeholder="كلمة المرور" autocomplete="current-password">
   <input type="password" id="ga-pw2" placeholder="اكتبي كلمة المرور مرة ثانية" autocomplete="new-password">
   <button id="ga-go"></button><div class="err" id="ga-err"></div>
   <a href="#" id="ga-forgot" style="display:block;margin-top:8px;font-size:13.5px;color:#1F3864;font-weight:700">نسيتي كلمة المرور؟</a>
-  <a id="ga-wa" target="_blank" rel="noopener" style="display:none;margin-top:10px;background:#25D366;color:#fff;border-radius:12px;padding:11px;font-weight:800;text-decoration:none">💬 راسلي الدعم على الواتساب</a>`;
+  <a id="ga-wa" target="_blank" rel="noopener" style="display:none;margin-top:10px;background:#25D366;color:#fff;border-radius:12px;padding:11px;font-weight:800;text-decoration:none">💬 راسلي الدعم على الواتساب</a>
+  <div id="ga-wait" style="display:none;margin-top:8px"><button id="ga-re">🔄 تحققي مرة ثانية</button><a href="#" id="ga-out" style="display:block;margin-top:10px;font-size:13px;color:#6b7280">خروج</a></div>`;
   const $g = id => document.getElementById(id), err = $g('ga-err');
   let mode = 'in';
   const setMode = m => {
@@ -223,21 +226,42 @@ async function traineeGate() {
     $g('ga-tabs').querySelectorAll('button').forEach(b => { const on = b.dataset.m === m; b.style.background = on ? '#1F3864' : '#eef0f3'; b.style.color = on ? '#fff' : '#6b7280'; });
     $g('ga-tabs').style.display = m === 'new' ? 'none' : 'flex';
     $g('ga-email').style.display = m === 'new' ? 'none' : '';
+    $g('ga-name').style.display = m === 'up' ? '' : 'none'; $g('ga-wait').style.display = 'none'; $g('ga-go').style.display = '';
     $g('ga-pw').style.display = m === 'forgot' ? 'none' : '';
     $g('ga-pw2').style.display = (m === 'up' || m === 'new') ? '' : 'none';
     $g('ga-pw').placeholder = m === 'in' ? 'كلمة المرور' : 'اختاري كلمة مرور (٦ حروف أو أرقام على الأقل)';
     $g('ga-forgot').style.display = m === 'in' ? 'block' : 'none';
-    $g('ga-title').textContent = { in: '', up: 'أول مرة: اكتبي إيميلك المسجل واختاري كلمة مرور', forgot: 'نكتب إيميلك ونرسل لك رابط تختارين فيه كلمة مرور جديدة', new: 'اختاري كلمة مرور جديدة' }[m];
+    $g('ga-title').textContent = { in: '', up: 'أول مرة: اكتبي اسمك وإيميلك المسجل واختاري كلمة مرور، ويوصل طلبك لبثينة توافق عليه', forgot: 'نكتب إيميلك ونرسل لك رابط تختارين فيه كلمة مرور جديدة', new: 'اختاري كلمة مرور جديدة' }[m];
     $g('ga-go').textContent = { in: 'دخول', up: 'أنشئي حسابي', forgot: 'أرسلي لي الرابط', new: 'احفظي كلمة المرور' }[m];
   };
   $g('ga-tabs').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
   $g('ga-forgot').onclick = e => { e.preventDefault(); setMode('forgot'); };
   const say = (t, ok) => { err.textContent = t; err.style.color = ok ? '#15803d' : ''; };
   const notReg = e => { say('هالإيميل مو مسجل في الماراثون. جربي الإيميل اللي سجلتي فيه، أو راسلي الدعم.'); $g('ga-wa').style.display = 'block'; $g('ga-wa').href = WA(e); };
-  const enter = async u => {
-    if (!(await approved(u.email))) { await SB.auth.signOut(); g.style.display = 'flex'; setMode('in'); say('دخولك للرادار موقوف حاليًا. راسلي الدعم.'); $g('ga-wa').style.display = 'block'; $g('ga-wa').href = WA(u.email); return; }
-    SBU = u; gateOpen(); userBar(); syncPull();
+  const waitScreen = (msg, waText) => {
+    g.style.display = 'flex'; document.body.classList.add('locked');
+    ['ga-tabs', 'ga-name', 'ga-email', 'ga-pw', 'ga-pw2', 'ga-go', 'ga-forgot'].forEach(i => $g(i).style.display = 'none');
+    $g('ga-title').textContent = ''; say(msg, true); err.style.color = '#1F3864';
+    $g('ga-wait').style.display = 'block';
+    if (waText) { $g('ga-wa').style.display = 'block'; $g('ga-wa').href = 'https://wa.me/966562257721?text=' + encodeURIComponent(waText); } else $g('ga-wa').style.display = 'none';
   };
+  const enter = async u => {
+    SBU = u; const dev = devId();
+    let { data: m, error } = await SB.from('radar_members').select('*').eq('user_id', u.id).maybeSingle();
+    if (error) { SBU = null; g.style.display = 'flex'; setMode('in'); return say(arErr(error.message)); }
+    const nm = ($g('ga-name').value || '').trim() || ((u.user_metadata || {}).name || '');
+    if (!m) { const r = await SB.from('radar_members').insert({ user_id: u.id, email: u.email, name: nm, device_id: dev }); if (r.error) { SBU = null; g.style.display = 'flex'; setMode('in'); return say(arErr(r.error.message)); } m = { status: 'pending', device_id: dev, name: nm }; }
+    if (m.status === 'approved' && !m.device_id) { await SB.rpc('radar_claim_device', { p_dev: dev }); m.device_id = dev; }
+    const who = '\nإيميلي: ' + u.email + '\nاسمي: ' + (m.name || nm || '');
+    if (m.status === 'approved' && m.device_id === dev) { gateOpen(); userBar(); syncPull(); return; }
+    SBU = null;
+    if (m.status === 'blocked') return waitScreen('دخولك للرادار موقوف. إذا تحسين إنه خطأ راسلي الدعم.', 'طلب دخول رادار بثينة للفرص' + who);
+    if (m.status === 'pending') return waitScreen('⏳ طلبك وصل لبثينة. أول ما توافق تقدرين تدخلين من هالجهاز. إذا تبين تسرّعين الموافقة راسلي الدعم.', 'طلب دخول رادار بثينة للفرص' + who);
+    if (m.new_device !== dev) await SB.from('radar_members').update({ new_device: dev }).eq('user_id', u.id);
+    return waitScreen('📱 حسابك مفتوح على جهاز ثاني. الحساب يشتغل على جهاز واحد بس، وأرسلنا لبثينة طلب تنقله لهالجهاز. أول ما توافق تقدرين تدخلين.', 'طلب دخول رادار بثينة للفرص (جهاز جديد)' + who);
+  };
+  $g('ga-re').onclick = () => location.reload();
+  $g('ga-out').onclick = async e => { e.preventDefault(); await SB.auth.signOut(); location.reload(); };
   setMode('in');
   try { await sbLoad(); SB = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { g.style.display = 'flex'; say('ما قدرت أتصل. تأكدي من الإنترنت وحدّثي الصفحة.'); return; }
   let recovering = /type=recovery/.test(location.hash);
@@ -245,22 +269,22 @@ async function traineeGate() {
   $g('ga-go').onclick = async () => {
     const e = $g('ga-email').value.trim().toLowerCase(), p = $g('ga-pw').value, p2 = $g('ga-pw2').value, btn = $g('ga-go');
     if (mode !== 'new' && !e.includes('@')) return say('اكتبي إيميلك كامل.');
+    if (mode === 'up' && $g('ga-name').value.trim().length < 2) return say('اكتبي اسمك.');
     if ((mode === 'up' || mode === 'new') && p.length < 6) return say('كلمة المرور لازم ٦ حروف أو أرقام على الأقل.');
     if ((mode === 'up' || mode === 'new') && p !== p2) return say('كلمتين المرور مو نفس بعض.');
     if (mode === 'in' && !p) return say('اكتبي كلمة المرور.');
     btn.disabled = true; say('لحظة…', true);
     try {
-      if (mode !== 'new' && !(await approved(e))) return notReg(e);
       if (mode === 'in') {
         const { data, error } = await SB.auth.signInWithPassword({ email: e, password: p });
         if (error) return say(/fetch|network|rate/i.test(error.message) ? arErr(error.message) : 'الإيميل أو كلمة المرور غلط. أول مرة تدخلين؟ اضغطي «أول مرة؟».');
         return enter(data.user);
       }
       if (mode === 'up') {
-        const { data, error } = await SB.auth.signUp({ email: e, password: p, options: { emailRedirectTo: location.origin + location.pathname } });
+        const { data, error } = await SB.auth.signUp({ email: e, password: p, options: { emailRedirectTo: location.origin + location.pathname, data: { name: $g('ga-name').value.trim() } } });
         if (error) return say(/already|registered/i.test(error.message) ? 'عندك حساب من قبل. ادخلي بكلمة مرورك، أو اضغطي «نسيتي كلمة المرور؟».' : arErr(error.message));
         if (data.user && data.user.identities && !data.user.identities.length) return say('عندك حساب من قبل. ادخلي بكلمة مرورك، أو اضغطي «نسيتي كلمة المرور؟».');
-        if (!data.session) return say('وصلك إيميل تأكيد. افتحيه واضغطي الرابط، وبعدها ادخلي.', true);
+        if (!data.session) return say('📩 أرسلنا لك إيميل تأكيد. افتحيه واضغطي الرابط اللي فيه (شوفي البريد غير الهام بعد)، وبعدها يوصل طلبك لبثينة.', true);
         return enter(data.user);
       }
       if (mode === 'forgot') {
@@ -885,6 +909,77 @@ addEventListener('hashchange', showTab); showTab();
   const close = () => { v.pause(); g.hidden = true; g.style.display = 'none'; };
   document.getElementById('guide-x').onclick = close; g.onclick = e => { if (e.target === g) close(); };
   g.style.display = 'none'; })();
+</script>
+<script>
+if (GATE_MODE === 'owner') (function () {
+  const btn = document.getElementById('adm-btn'); if (!btn) return;
+  const AK = 'sb-hajmeqjpgqhgnxsnquei-auth-token';
+  let A = null, REG = [];
+  const ov = document.createElement('div'); ov.id = 'adm'; ov.hidden = true;
+  ov.style.cssText = 'position:fixed;inset:0;z-index:95;background:rgba(10,20,40,.88);overflow:auto;padding:14px';
+  ov.innerHTML = `<div style="background:#fff;border-radius:18px;padding:16px;max-width:560px;margin:10px auto;color:#1f2937">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#1F3864;font-size:17px">🔑 دخول المتدربات</b><button id="adm-x" style="background:#eef0f3;border:0;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer">✕ سكّري</button></div>
+    <div id="adm-in" style="display:none">
+      <div style="font-size:13.5px;color:#6b7280;margin-bottom:6px">ادخلي بحسابك (نفس الإيميل وكلمة المرور اللي سويتيها في صفحة المتدربات).</div>
+      <input id="adm-e" type="email" placeholder="الإيميل" value="buthainahalmajed@gmail.com" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #d1d5db;border-radius:12px;margin:4px 0;direction:ltr">
+      <input id="adm-p" type="password" placeholder="كلمة المرور" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #d1d5db;border-radius:12px;margin:4px 0">
+      <button id="adm-go" style="width:100%;font:inherit;font-weight:800;padding:10px;border-radius:12px;border:0;background:#1F3864;color:#fff;margin-top:6px;cursor:pointer">دخول</button>
+      <div id="adm-err" style="color:#b91c1c;font-size:13px;margin-top:6px"></div>
+    </div>
+    <div id="adm-list"></div></div>`;
+  document.body.appendChild(ov);
+  const $a = id => document.getElementById(id);
+  const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const load = () => window.supabase ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  async function client() { if (!A) { await load(); A = window.supabase.createClient(SB_URL, SB_KEY); } return A; }
+  async function regList() { try { const j = await fetch('access.json?t=' + Date.now()).then(r => r.json()); REG = j.ok || []; } catch (e) { REG = []; } }
+  async function list() { const { data, error } = await A.rpc('radar_admin_list'); if (error) throw error; return data || []; }
+  function dot(n) { let d = $a('adm-dot'); if (!d) { d = document.createElement('span'); d.id = 'adm-dot'; d.style.cssText = 'position:absolute;top:-6px;left:-6px;background:#dc2626;color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px'; btn.style.position = 'relative'; btn.appendChild(d); } d.textContent = n; d.style.display = n ? 'block' : 'none'; }
+  const pend = L => L.filter(m => m.status === 'pending' || (m.status === 'approved' && m.new_device)).length;
+  async function render() {
+    const box = $a('adm-list'); box.innerHTML = '<div style="color:#6b7280">لحظة…</div>';
+    await regList(); try { await A.rpc('radar_admin_sync', { p_hashes: REG }); } catch (e) {}
+    let L; try { L = await list(); } catch (e) { box.innerHTML = '<div style="color:#b91c1c">هالحساب ما عنده صلاحية المشرفة.</div>'; return; }
+    dot(pend(L));
+    const H = await Promise.all(L.map(m => gateHash(m.email, null)));
+    const card = (m, i, btns) => `<div style="border:1px solid #eef0f3;border-radius:14px;padding:10px;margin:6px 0"><b>${esc(m.name) || '—'}</b> <span style="font-size:12px">${REG.includes(H[i]) ? '✅ مشتركة في الماراثون' : '⚠️ مو في قائمة المشتركات'}</span><div style="direction:ltr;text-align:right;font-size:13px;color:#4b5563">${esc(m.email)}</div><div style="font-size:12px;color:#6b7280">${new Date(m.created_at).toLocaleDateString('ar-SA-u-nu-latn')}</div><div style="display:flex;gap:6px;margin-top:8px">${btns}</div></div>`;
+    const b = (id, act, t, bg) => `<button data-u="${id}" data-a="${act}" style="flex:1;font:inherit;font-weight:800;padding:9px;border-radius:10px;border:0;background:${bg};color:#fff;cursor:pointer">${t}</button>`;
+    const grp = (title, items, open) => items.length ? `<details ${open ? 'open' : ''} style="margin-top:10px"><summary style="font-weight:800;color:#1F3864;cursor:pointer">${title} (${items.length})</summary>${items.join('')}</details>` : '';
+    const P = [], M = [], OK = [], X = [];
+    L.forEach((m, i) => {
+      if (m.status === 'pending') P.push(card(m, i, b(m.user_id, 'approve', '✅ موافقة', '#15803d') + b(m.user_id, 'block', '⛔ رفض', '#b91c1c')));
+      else if (m.status === 'approved' && m.new_device) M.push(card(m, i, b(m.user_id, 'move', '✅ انقليها للجهاز الجديد', '#15803d') + b(m.user_id, 'deny_move', '✖ لا', '#6b7280')));
+      else if (m.status === 'approved') OK.push(card(m, i, b(m.user_id, 'block', '⛔ أوقفي دخولها', '#b91c1c')));
+      else X.push(card(m, i, b(m.user_id, 'approve', '✅ رجّعي دخولها', '#15803d')));
+    });
+    box.innerHTML = (P.length || M.length ? '' : '<div style="color:#15803d;font-weight:700;margin:6px 0">ما فيه طلبات جديدة ✨</div>') +
+      grp('⏳ بانتظار موافقتك', P, true) + grp('📱 طلبات نقل جهاز', M, true) + grp('✅ عندها دخول', OK, false) + grp('⛔ موقوفة', X, false) +
+      '<a href="#" id="adm-out" style="display:block;margin-top:14px;font-size:12.5px;color:#6b7280">خروج من حساب المشرفة</a>';
+    $a('adm-out').onclick = async e => { e.preventDefault(); await A.auth.signOut(); dot(0); show(); };
+  }
+  async function show() {
+    ov.hidden = false; await client();
+    const { data: { session } } = await A.auth.getSession();
+    $a('adm-in').style.display = session ? 'none' : 'block';
+    if (session) render(); else $a('adm-list').innerHTML = '';
+  }
+  btn.onclick = show;
+  $a('adm-x').onclick = () => { ov.hidden = true; };
+  $a('adm-go').onclick = async () => {
+    await client(); $a('adm-err').textContent = '';
+    const { error } = await A.auth.signInWithPassword({ email: $a('adm-e').value.trim().toLowerCase(), password: $a('adm-p').value });
+    if (error) { $a('adm-err').textContent = 'الإيميل أو كلمة المرور غلط.'; return; }
+    show();
+  };
+  $a('adm-list').onclick = async e => {
+    const t = e.target.closest('button[data-a]'); if (!t) return;
+    t.disabled = true; t.textContent = '…';
+    const { error } = await A.rpc('radar_admin_set', { p_user: t.dataset.u, p_action: t.dataset.a });
+    await render();
+    if (error) $a('adm-list').insertAdjacentHTML('afterbegin', '<div style="color:#b91c1c">ما ضبط، جربي مرة ثانية.</div>');
+  };
+  try { if (localStorage.getItem(AK)) client().then(() => list()).then(L => dot(pend(L))).catch(() => {}); } catch (e) {}
+})();
 </script>
 </body>
 </html>
